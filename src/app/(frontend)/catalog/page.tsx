@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Where } from 'payload'
 import { ProductCard } from '@/components/ProductCard'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
-import { getClientPrices } from '@/lib/pricing'
+import { getClientPrices, getFavourites, getStockAlerts } from '@/lib/pricing'
 
 export const metadata = { title: 'Product catalogue' }
 export const dynamic = 'force-dynamic'
@@ -35,10 +35,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
     depth: 1,
     sort: 'name',
   })
-  const prices = await getClientPrices(
-    customer,
-    result.docs.map((p) => p.id),
-  )
+  const ids = result.docs.map((p) => p.id)
+  const [prices, favourites, alerts] = await Promise.all([
+    getClientPrices(customer, ids),
+    getFavourites(customer, ids),
+    getStockAlerts(customer, ids),
+  ])
 
   const href = (params: Record<string, string>) => {
     const sp = new URLSearchParams({ q, category, badge, ...params })
@@ -89,7 +91,15 @@ export default async function CatalogPage({ searchParams }: { searchParams: SP }
       ) : (
         <div className="grid">
           {result.docs.map((p) => (
-            <ProductCard key={p.id} product={p} price={prices.get(p.id)} loggedIn={!!customer} />
+            <ProductCard
+              key={p.id}
+              product={p}
+              price={prices.get(p.id)}
+              loggedIn={!!customer}
+              favourite={favourites.get(p.id)}
+              alertActive={alerts.has(p.id)}
+              back={href({ page })}
+            />
           ))}
         </div>
       )}

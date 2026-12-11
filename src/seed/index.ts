@@ -116,5 +116,45 @@ if (!(await payload.find({ collection: 'customers', where: { email: { equals: cl
   })
 }
 
+// Sample invoices for the demo client (minimal placeholder PDFs).
+const demoClient = (await payload.find({ collection: 'customers', where: { email: { equals: clientEmail } } })).docs[0]
+const samplePdf = (title: string) => {
+  const text = `BT /F1 18 Tf 72 720 Td (${title}) Tj ET`
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ]
+  let body = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objs.forEach((o, i) => {
+    offsets.push(body.length)
+    body += `${i + 1} 0 obj\n${o}\nendobj\n`
+  })
+  const xref = body.length
+  body += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`
+  body += offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
+  body += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(body)
+}
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString()
+const SAMPLE_INVOICES = [
+  { invoiceNumber: 'DEMO-1001', type: 'invoice', invoiceDate: daysAgo(45), dueDate: daysAgo(31), amount: 412.5, paidAmount: 412.5 },
+  { invoiceNumber: 'DEMO-1002', type: 'invoice', invoiceDate: daysAgo(25), dueDate: daysAgo(11), amount: 286.2, paidAmount: 0 },
+  { invoiceNumber: 'DEMO-1003', type: 'credit', invoiceDate: daysAgo(20), dueDate: null, amount: 24.9, paidAmount: 0 },
+  { invoiceNumber: 'DEMO-1004', type: 'invoice', invoiceDate: daysAgo(5), dueDate: daysAgo(-9), amount: 530.75, paidAmount: 0 },
+] as const
+for (const inv of SAMPLE_INVOICES) {
+  if ((await payload.find({ collection: 'invoices', where: { invoiceNumber: { equals: inv.invoiceNumber } } })).docs.length) continue
+  const data = samplePdf(`Sample invoice ${inv.invoiceNumber}`)
+  await payload.create({
+    collection: 'invoices',
+    data: { ...inv, customer: demoClient.id },
+    file: { data, mimetype: 'application/pdf', name: `${inv.invoiceNumber}.pdf`, size: data.length },
+  })
+}
+
 payload.logger.info(`Seeded. Admin: ${staffEmail} / ${staffPassword}. Client: ${clientEmail} / demo-client`)
 process.exit(0)

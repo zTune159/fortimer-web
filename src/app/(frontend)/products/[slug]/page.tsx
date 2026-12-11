@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Category, Document } from '@/payload-types'
-import { AddToCart, PriceTag, ProductPhoto } from '@/components/ProductCard'
+import { AddToCart, FavouriteButton, PriceTag, ProductPhoto } from '@/components/ProductCard'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
-import { getClientPrices } from '@/lib/pricing'
+import { getClientPrices, getFavourites, getStockAlerts } from '@/lib/pricing'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,7 +29,12 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProduct((await params).slug)
   if (!product) notFound()
   const customer = await getCustomer()
-  const prices = await getClientPrices(customer, [product.id])
+  const [prices, favourites, alerts] = await Promise.all([
+    getClientPrices(customer, [product.id]),
+    getFavourites(customer, [product.id]),
+    getStockAlerts(customer, [product.id]),
+  ])
+  const favourite = favourites.get(product.id)
   const category = typeof product.category === 'object' ? (product.category as Category) : null
   const spec = typeof product.specSheet === 'object' ? (product.specSheet as Document | null) : null
 
@@ -51,7 +56,12 @@ export default async function ProductPage({ params }: { params: Params }) {
           <h1 style={{ margin: 0 }}>{product.name}</h1>
           {product.packSize && <div>Pack: {product.packSize}</div>}
           {product.description && <p style={{ lineHeight: 1.6 }}>{product.description}</p>}
-          <PriceTag product={product} price={prices.get(product.id)} loggedIn={!!customer} />
+          <PriceTag
+            product={product}
+            price={prices.get(product.id)}
+            loggedIn={!!customer}
+            favourite={favourite}
+          />
           {!customer && (
             <p className="notice">
               <Link href={`/login?next=/products/${product.slug}`}>
@@ -60,7 +70,15 @@ export default async function ProductPage({ params }: { params: Params }) {
               to see your price.
             </p>
           )}
-          <AddToCart product={product} />
+          <div className="actions">
+            <AddToCart
+              product={product}
+              alertActive={alerts.has(product.id)}
+              back={`/products/${product.slug}`}
+            />
+            <FavouriteButton product={product} isFavourite={!!favourite} back={`/products/${product.slug}`} />
+            <span className="muted">{favourite ? 'In your favourites' : 'Add to favourites'}</span>
+          </div>
           {spec?.url && (
             <a className="btn secondary" href={spec.url} target="_blank" rel="noreferrer">
               Specification ↓

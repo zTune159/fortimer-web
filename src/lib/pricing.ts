@@ -1,5 +1,5 @@
 import 'server-only'
-import type { Customer } from '@/payload-types'
+import type { Customer, Favourite } from '@/payload-types'
 import { getPayloadClient } from './payload'
 
 /**
@@ -47,8 +47,64 @@ export async function getClientPrices(
       prices.set(pid, row.price)
     }
   }
+  // A manager's offer on a favourite beats everything else while it is valid.
+  const offers = await getFavourites(customer, productIds)
+  for (const [pid, fav] of offers) {
+    if (isOfferActive(fav)) prices.set(pid, fav.offerPrice!)
+  }
   return prices
+}
+
+export const isOfferActive = (fav: Favourite | undefined): boolean => {
+  if (!fav || typeof fav.offerPrice !== 'number') return false
+  if (!fav.offerValidUntil) return true
+  // Valid through the whole "valid until" day.
+  return new Date(fav.offerValidUntil).getTime() + 24 * 60 * 60 * 1000 > Date.now()
+}
+
+/** The client's favourites among these products (all of them when productIds is omitted). */
+export async function getFavourites(
+  customer: Customer | null,
+  productIds?: number[],
+): Promise<Map<number, Favourite>> {
+  const map = new Map<number, Favourite>()
+  if (!customer || productIds?.length === 0) return map
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'favourites',
+    where: {
+      customer: { equals: customer.id },
+      ...(productIds ? { product: { in: productIds } } : {}),
+    },
+    limit: 1000,
+    depth: 0,
+    overrideAccess: true,
+  })
+  for (const fav of docs) {
+    map.set(typeof fav.product === 'object' ? fav.product.id : fav.product, fav)
+  }
+  return map
 }
 
 export const formatMoney = (n: number) =>
   new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(n)
+
+/** Out-of-stock products this client is waiting for (alert set, not yet sent). */
+export async function getStockAlerts(customer: Customer | null, productIds: number[]): Promise<Set<number>> {
+  const set = new Set<number>()
+  if (!customer || productIds.length === 0) return set
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'stock-alerts',
+    where: {
+      customer: { equals: customer.id },
+      product: { in: productIds },
+      notifiedAt: { exists: false },
+    },
+    limit: productIds.length,
+    depth: 0,
+    overrideAccess: true,
+  })
+  for (const a of docs) set.add(typeof a.product === 'object' ? a.product.id : a.product)
+  return set
+}

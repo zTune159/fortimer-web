@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, staffOnly } from '../access'
 import { slugify } from '../lib/slugify'
+import { sendBackInStockAlerts } from '../lib/stockAlerts'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -11,6 +12,7 @@ export const Products: CollectionConfig = {
     listSearchableFields: ['sku', 'name'],
   },
   defaultSort: 'name',
+  hooks: { afterChange: [sendBackInStockAlerts] },
   access: {
     // Hidden (unpublished) products are visible to staff only.
     read: ({ req }) => (isStaff(req) ? true : { published: { equals: true } }),

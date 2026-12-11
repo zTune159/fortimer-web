@@ -1,7 +1,11 @@
 import Link from 'next/link'
-import type { Category, Media, Product } from '@/payload-types'
-import { addToCartAction } from '@/app/(frontend)/actions'
-import { formatMoney } from '@/lib/pricing'
+import type { Category, Favourite, Media, Product } from '@/payload-types'
+import {
+  addToCartAction,
+  toggleFavouriteAction,
+  toggleStockAlertAction,
+} from '@/app/(frontend)/actions'
+import { formatMoney, isOfferActive } from '@/lib/pricing'
 import { productEmoji } from '@/lib/emoji'
 
 export const BADGE_LABEL: Record<string, string> = { new: 'New', offer: 'Special offer' }
@@ -31,26 +35,85 @@ export function PriceTag({
   product,
   price,
   loggedIn,
+  favourite,
 }: {
   product: Product
   price: number | undefined
   loggedIn: boolean
+  favourite?: Favourite
 }) {
-  if (!loggedIn) return <div className="price">Price on request</div>
-  if (price === undefined) return <div className="price">Price on request</div>
+  if (!loggedIn || price === undefined) return <div className="price">Price on request</div>
+  const offer = isOfferActive(favourite)
   return (
-    <div className="price">
-      {formatMoney(price)} <small>/ {UNIT_LABEL[product.unit ?? 'pack']} excl. VAT</small>
+    <div className="stack" style={{ gap: 6 }}>
+      <div className="price">
+        {offer && <span className="offer-tag">Your offer</span>}
+        {formatMoney(price)} <small>/ {UNIT_LABEL[product.unit ?? 'pack']} excl. VAT</small>
+      </div>
+      {offer && (favourite?.offerNote || favourite?.offerValidUntil) && (
+        <div className="muted">
+          {favourite?.offerNote}
+          {favourite?.offerValidUntil &&
+            ` Valid until ${new Date(favourite.offerValidUntil).toLocaleDateString('en-GB', { timeZone: 'Europe/Tallinn' })}.`}
+        </div>
+      )}
     </div>
   )
 }
 
-export function AddToCart({ product }: { product: Product }) {
+export function FavouriteButton({
+  product,
+  isFavourite,
+  back,
+}: {
+  product: Product
+  isFavourite: boolean
+  back: string
+}) {
+  return (
+    <form action={toggleFavouriteAction} className="fav-form">
+      <input type="hidden" name="productId" value={product.id} />
+      <input type="hidden" name="back" value={back} />
+      <button
+        type="submit"
+        className={`fav ${isFavourite ? 'on' : ''}`}
+        aria-pressed={isFavourite}
+        aria-label={isFavourite ? `Remove ${product.name} from favourites` : `Add ${product.name} to favourites`}
+        title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+      >
+        {isFavourite ? '♥' : '♡'}
+      </button>
+    </form>
+  )
+}
+
+export function AddToCart({
+  product,
+  alertActive = false,
+  back = '/catalog',
+}: {
+  product: Product
+  alertActive?: boolean
+  back?: string
+}) {
   if (product.available === false) {
     return (
-      <button type="button" disabled>
-        Out of stock
-      </button>
+      <form action={toggleStockAlertAction} className="actions">
+        <input type="hidden" name="productId" value={product.id} />
+        <input type="hidden" name="back" value={back} />
+        {alertActive ? (
+          <>
+            <span className="muted">✓ We&apos;ll email you when it&apos;s back.</span>
+            <button type="submit" className="link-button">
+              Cancel alert
+            </button>
+          </>
+        ) : (
+          <button type="submit" className="secondary">
+            🔔 Notify me when back in stock
+          </button>
+        )}
+      </form>
     )
   }
   return (
@@ -73,17 +136,26 @@ export function ProductCard({
   product,
   price,
   loggedIn,
+  favourite,
+  alertActive,
+  back = '/catalog',
 }: {
   product: Product
   price: number | undefined
   loggedIn: boolean
+  favourite?: Favourite
+  alertActive?: boolean
+  back?: string
 }) {
   const category = typeof product.category === 'object' ? (product.category as Category) : null
   return (
     <article className="card">
-      <Link href={`/products/${product.slug}`}>
-        <ProductPhoto product={product} />
-      </Link>
+      <div style={{ position: 'relative' }}>
+        <Link href={`/products/${product.slug}`}>
+          <ProductPhoto product={product} />
+        </Link>
+        <FavouriteButton product={product} isFavourite={!!favourite} back={back} />
+      </div>
       <div className="body">
         <span className="muted">
           {product.sku}
@@ -93,8 +165,8 @@ export function ProductCard({
           <Link href={`/products/${product.slug}`}>{product.name}</Link>
         </h3>
         {product.packSize && <span>{product.packSize}</span>}
-        <PriceTag product={product} price={price} loggedIn={loggedIn} />
-        <AddToCart product={product} />
+        <PriceTag product={product} price={price} loggedIn={loggedIn} favourite={favourite} />
+        <AddToCart product={product} alertActive={alertActive} back={back} />
       </div>
     </article>
   )

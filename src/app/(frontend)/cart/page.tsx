@@ -15,7 +15,12 @@ const tomorrow = () => {
   return d.toISOString().slice(0, 10)
 }
 
-export default async function CartPage() {
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reordered?: string; skipped?: string }>
+}) {
+  const { reordered, skipped } = await searchParams
   const cart = await readCart()
   const ids = Object.keys(cart).map(Number)
   const customer = await getCustomer()
@@ -46,6 +51,13 @@ export default async function CartPage() {
   return (
     <section>
       <h1 className="page-title">Wholesale order</h1>
+      {reordered && (
+        <p className="notice">
+          Added the products from order {reordered} to your cart. Check the quantities and send.
+          {Number(skipped) > 0 &&
+            ` ${skipped} product(s) were left out because they are no longer available.`}
+        </p>
+      )}
       {products.length === 0 ? (
         <p className="empty">
           Your cart is empty. <Link href="/catalog"><u>Browse the catalogue</u></Link>.

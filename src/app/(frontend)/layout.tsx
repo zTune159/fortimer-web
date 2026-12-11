@@ -28,6 +28,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/#contacts">Contacts</Link>
           </nav>
           <div className="header-actions">
+            {customer && (
+              <Link href="/favourites" className="btn secondary" aria-label="Favourites">
+                ♥ Favourites
+              </Link>
+            )}
             <Link href={customer ? '/account' : '/login'} className="btn secondary">
               {customer ? `● ${customer.company}` : 'Customer account'}
             </Link>

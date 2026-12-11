@@ -70,6 +70,9 @@ export interface Config {
   collections: {
     orders: Order;
     customers: Customer;
+    invoices: Invoice;
+    favourites: Favourite;
+    'stock-alerts': StockAlert;
     leads: Lead;
     products: Product;
     categories: Category;
@@ -92,6 +95,9 @@ export interface Config {
   collectionsSelect: {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
+    invoices: InvoicesSelect<false> | InvoicesSelect<true>;
+    favourites: FavouritesSelect<false> | FavouritesSelect<true>;
+    'stock-alerts': StockAlertsSelect<false> | StockAlertsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -361,6 +367,81 @@ export interface Document {
   focalY?: number | null;
 }
 /**
+ * Upload the invoice PDF from saf and fill in its number, dates and amount. Update "Paid" when the client pays.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices".
+ */
+export interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  type: 'invoice' | 'credit';
+  customer: number | Customer;
+  invoiceDate: string;
+  dueDate?: string | null;
+  /**
+   * Enter credit notes as a positive amount.
+   */
+  amount: number;
+  paidAmount?: number | null;
+  /**
+   * Optional.
+   */
+  order?: (number | null) | Order;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Products clients have added to their favourites. Add an offer price to give the client a special price, then mark it as handled.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "favourites".
+ */
+export interface Favourite {
+  id: number;
+  label?: string | null;
+  customer: number | Customer;
+  product: number | Product;
+  status: 'new' | 'offered' | 'handled';
+  /**
+   * The client sees and pays this price instead of their usual price.
+   */
+  offerPrice?: number | null;
+  /**
+   * Leave empty for no end date.
+   */
+  offerValidUntil?: string | null;
+  /**
+   * Shown next to the offer, e.g. "Price for orders of 10+ packs".
+   */
+  offerNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Clients waiting for an out-of-stock product. They are emailed automatically when the product is marked "In stock" again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-alerts".
+ */
+export interface StockAlert {
+  id: number;
+  customer: number | Customer;
+  product: number | Product;
+  notifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
  */
@@ -461,6 +542,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'customers';
         value: number | Customer;
+      } | null)
+    | ({
+        relationTo: 'invoices';
+        value: number | Invoice;
+      } | null)
+    | ({
+        relationTo: 'favourites';
+        value: number | Favourite;
+      } | null)
+    | ({
+        relationTo: 'stock-alerts';
+        value: number | StockAlert;
       } | null)
     | ({
         relationTo: 'leads';
@@ -610,6 +703,57 @@ export interface CustomersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invoices_select".
+ */
+export interface InvoicesSelect<T extends boolean = true> {
+  invoiceNumber?: T;
+  type?: T;
+  customer?: T;
+  invoiceDate?: T;
+  dueDate?: T;
+  amount?: T;
+  paidAmount?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "favourites_select".
+ */
+export interface FavouritesSelect<T extends boolean = true> {
+  label?: T;
+  customer?: T;
+  product?: T;
+  status?: T;
+  offerPrice?: T;
+  offerValidUntil?: T;
+  offerNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stock-alerts_select".
+ */
+export interface StockAlertsSelect<T extends boolean = true> {
+  customer?: T;
+  product?: T;
+  notifiedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

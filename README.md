@@ -15,7 +15,10 @@ English only for now; RU, ET and LV come later.
 | Catalogue with search (name or code), category filter, New / Special offer badges, stock status | `/catalog` |
 | Product page with optional spec sheet PDF | `/products/<slug>` |
 | Cart (wholesale order, excl. VAT) and order request with delivery date and comment | `/cart` |
-| Client login and order history with status | `/login`, `/account` |
+| Client login, order history with status, one-tap "Order again" | `/login`, `/account` |
+| Favourites (♡ on any product), with manager offers | `/favourites` |
+| Back-in-stock alerts ("Notify me" on out-of-stock products) | catalogue and product pages |
+| Invoices with PDF download, balance, overdue amount, account statement (print/PDF, CSV) | `/invoices` |
 | Admin panel for staff | `/admin` |
 
 ### How prices work
@@ -34,6 +37,25 @@ English only for now; RU, ET and LV come later.
    (once `STAFF_NOTIFY_EMAIL` and an email provider are set; until then it's written to the log).
 3. Staff change the status to *Confirmed* (or *Rejected*), and can leave a note for the client.
    The client sees the status and note in their account.
+
+### Favourites and offers
+
+When a client taps ♡ on a product, it appears under **Sales → Favourites** with status *New*,
+the admin dashboard's "Needs attention" box counts it, and staff get an email. A manager can
+enter an **offer price** (optionally with an end date and a message). The client then sees
+"Your offer" and pays that price until it expires.
+
+### Back-in-stock alerts
+
+On an out-of-stock product a client can tap "Notify me". When staff tick **In stock** again,
+every waiting client is emailed automatically (see **Sales → Back-in-stock alerts**).
+
+### Invoices and statements
+
+Invoices come from saf. Under **Sales → Invoices**, staff upload the PDF and fill in number,
+client, dates, amount and paid amount (credit notes too). Clients see their invoices, balance
+due and overdue amount, download the PDFs, and get an account statement for any period that
+they can print, save as PDF or download as CSV.
 
 ### Clients
 
@@ -71,5 +93,6 @@ migrations on start.
 
 ## Not done yet
 
-Real product photos and spec sheets, other languages, email provider, hosting and the move of
+Real product photos and spec sheets, other languages, email provider (needed for the
+back-in-stock and staff emails), automatic invoice/payment sync from saf, hosting and the move of
 fortimer.ee, password reset for clients, and a sync with saf beyond the Excel import.

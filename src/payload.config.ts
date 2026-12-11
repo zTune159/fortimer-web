@@ -8,6 +8,8 @@ import sharp from 'sharp'
 import { Categories } from './collections/Categories'
 import { Customers } from './collections/Customers'
 import { Documents } from './collections/Documents'
+import { Favourites } from './collections/Favourites'
+import { Invoices } from './collections/Invoices'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Orders } from './collections/Orders'
@@ -15,6 +17,7 @@ import { PriceImports } from './collections/PriceImports'
 import { PriceLists } from './collections/PriceLists'
 import { Prices } from './collections/Prices'
 import { Products } from './collections/Products'
+import { StockAlerts } from './collections/StockAlerts'
 import { Users } from './collections/Users'
 import { migrations } from './migrations'
 
@@ -26,11 +29,15 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · Fortimer admin' },
+    components: { beforeDashboard: ['@/components/admin/SalesInbox#SalesInbox'] },
     importMap: { baseDir: path.resolve(dirname) },
   },
   collections: [
     Orders,
     Customers,
+    Invoices,
+    Favourites,
+    StockAlerts,
     Leads,
     Products,
     Categories,

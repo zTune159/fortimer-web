@@ -84,3 +84,20 @@ td input[type=number]{width:90px}
   nav{order:3;width:100%;gap:14px;font-size:14px}
   .table-wrap{overflow-x:auto}
 }
+.fav-form{position:absolute;bottom:10px;right:10px;z-index:2}
+.fav{background:#fff;border-radius:50%;width:42px;height:42px;padding:0;font-size:22px;line-height:42px;color:#143b40;box-shadow:0 2px 8px #143b4026}
+.fav.on{color:#c0392b}
+.product-detail .fav-form{position:static}
+.offer-tag{display:inline-block;background:#143b40;color:#fff;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border-radius:4px;margin-right:8px;vertical-align:middle}
+.inv-paid{background:#d9ec9b}
+.inv-open{background:#fff1c7}
+.inv-overdue{background:#f1d7cf}
+.inv-credit{background:#e8efeb}
+@media print{
+  .site-header,.site-footer,.no-print,nextjs-portal{display:none!important}
+  body{background:#fff}
+  section{padding:0}
+  .panel{box-shadow:none;padding:0}
+}
+.order-card{position:relative}
+.order-card .reorder{float:right;margin:-6px 0 0 12px}

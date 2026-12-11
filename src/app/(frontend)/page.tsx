@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ApplyForm } from '@/components/Forms'
 import { ProductCard } from '@/components/ProductCard'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
-import { getClientPrices } from '@/lib/pricing'
+import { getClientPrices, getFavourites, getStockAlerts } from '@/lib/pricing'
 import { productEmoji } from '@/lib/emoji'
 
 export const dynamic = 'force-dynamic'
@@ -20,10 +20,12 @@ export default async function HomePage() {
       sort: '-updatedAt',
     }),
   ])
-  const prices = await getClientPrices(
-    customer,
-    featured.map((p) => p.id),
-  )
+  const ids = featured.map((p) => p.id)
+  const [prices, favourites, alerts] = await Promise.all([
+    getClientPrices(customer, ids),
+    getFavourites(customer, ids),
+    getStockAlerts(customer, ids),
+  ])
 
   return (
     <>
@@ -66,7 +68,15 @@ export default async function HomePage() {
           <h2>New arrivals & special offers</h2>
           <div className="grid">
             {featured.map((p) => (
-              <ProductCard key={p.id} product={p} price={prices.get(p.id)} loggedIn={!!customer} />
+              <ProductCard
+                key={p.id}
+                product={p}
+                price={prices.get(p.id)}
+                loggedIn={!!customer}
+                favourite={favourites.get(p.id)}
+                alertActive={alerts.has(p.id)}
+                back="/#offers"
+              />
             ))}
           </div>
         </section>

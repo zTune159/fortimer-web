@@ -168,3 +168,119 @@ export async function placeOrderAction(_prev: FormState, fd: FormData): Promise<
   )
   redirect(`/account?placed=${encodeURIComponent(order.orderNumber ?? '')}`)
 }
+
+/* ---------- Favourites ---------- */
+
+export async function toggleFavouriteAction(fd: FormData) {
+  const id = Number(str(fd, 'productId', 20))
+  const back = str(fd, 'back', 300)
+  const customer = await getCustomer()
+  if (!customer) redirect(`/login?next=${encodeURIComponent(back.startsWith('/') ? back : '/catalog')}`)
+  if (!Number.isInteger(id) || id <= 0) return
+  const payload = await getPayloadClient()
+  const existing = await payload.find({
+    collection: 'favourites',
+    where: { customer: { equals: customer.id }, product: { equals: id } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  if (existing.docs[0]) {
+    await payload.delete({ collection: 'favourites', id: existing.docs[0].id, overrideAccess: true })
+  } else {
+    const product = await payload.find({
+      collection: 'products',
+      where: { id: { equals: id }, published: { equals: true } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (!product.docs[0]) return
+    await payload.create({
+      collection: 'favourites',
+      data: { customer: customer.id, product: id, status: 'new' },
+      overrideAccess: true,
+    })
+  }
+  revalidatePath('/', 'layout')
+}
+
+/* ---------- Back-in-stock alerts ---------- */
+
+export async function toggleStockAlertAction(fd: FormData) {
+  const id = Number(str(fd, 'productId', 20))
+  const back = str(fd, 'back', 300)
+  const customer = await getCustomer()
+  if (!customer) redirect(`/login?next=${encodeURIComponent(back.startsWith('/') ? back : '/catalog')}`)
+  if (!Number.isInteger(id) || id <= 0) return
+  const payload = await getPayloadClient()
+  const existing = await payload.find({
+    collection: 'stock-alerts',
+    where: { customer: { equals: customer.id }, product: { equals: id } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const alert = existing.docs[0]
+  if (alert && !alert.notifiedAt) {
+    await payload.delete({ collection: 'stock-alerts', id: alert.id, overrideAccess: true })
+  } else if (alert) {
+    // Already notified once: re-arm it for the next time the product runs out.
+    await payload.update({
+      collection: 'stock-alerts',
+      id: alert.id,
+      data: { notifiedAt: null },
+      overrideAccess: true,
+    })
+  } else {
+    await payload.create({
+      collection: 'stock-alerts',
+      data: { customer: customer.id, product: id },
+      overrideAccess: true,
+    })
+  }
+  revalidatePath('/', 'layout')
+}
+
+/* ---------- Reorder ---------- */
+
+export async function reorderAction(fd: FormData) {
+  const customer = await getCustomer()
+  if (!customer) redirect('/login?next=/account')
+  const orderId = Number(str(fd, 'orderId', 20))
+  if (!Number.isInteger(orderId) || orderId <= 0) return
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'orders',
+    where: { id: { equals: orderId }, customer: { equals: customer.id } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const order = docs[0]
+  if (!order) return
+  const ids = order.items
+    .map((i) => (typeof i.product === 'object' ? i.product?.id : i.product))
+    .filter((id): id is number => typeof id === 'number')
+  const { docs: live } = await payload.find({
+    collection: 'products',
+    where: { id: { in: ids }, published: { equals: true } },
+    limit: ids.length,
+    depth: 0,
+    overrideAccess: true,
+    select: { available: true },
+  })
+  const orderable = new Set(live.filter((p) => p.available !== false).map((p) => p.id))
+  const cart = await readCart()
+  let skipped = 0
+  for (const item of order.items) {
+    const pid = typeof item.product === 'object' ? item.product?.id : item.product
+    if (!pid || !orderable.has(pid)) {
+      skipped++
+      continue
+    }
+    cart[String(pid)] = Math.min(9999, (cart[String(pid)] ?? 0) + (item.quantity ?? 1))
+  }
+  await writeCart(cart)
+  redirect(`/cart?reordered=${encodeURIComponent(order.orderNumber ?? '')}&skipped=${skipped}`)
+}

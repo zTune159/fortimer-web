@@ -1,7 +1,8 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
 import { formatMoney } from '@/lib/pricing'
-import { logoutAction } from '../actions'
+import { logoutAction, reorderAction } from '../actions'
 
 export const metadata = { title: 'My account' }
 export const dynamic = 'force-dynamic'
@@ -42,9 +43,13 @@ export default async function AccountPage({
           <h1 className="page-title" style={{ marginBottom: 4 }}>{customer.company}</h1>
           <span className="muted">{customer.email}</span>
         </div>
-        <form action={logoutAction}>
-          <button className="secondary">Log out</button>
-        </form>
+        <div className="actions">
+          <Link href="/invoices" className="btn secondary">Invoices & statement</Link>
+          <Link href="/favourites" className="btn secondary">♥ Favourites</Link>
+          <form action={logoutAction}>
+            <button className="secondary">Log out</button>
+          </form>
+        </div>
       </div>
       {placed && (
         <p className="notice">
@@ -56,41 +61,47 @@ export default async function AccountPage({
         <p className="empty">You haven&apos;t placed any orders yet.</p>
       ) : (
         orders.map((o) => (
-          <details key={o.id} className="panel" open={o.orderNumber === placed}>
-            <summary style={{ cursor: 'pointer', display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-              <strong>{o.orderNumber}</strong>
-              <span>Sent {date(o.createdAt)}</span>
-              <span>Delivery {date(o.deliveryDate)}</span>
-              <span>{formatMoney(o.total ?? 0)}{o.hasUnpricedItems ? ' +' : ''}</span>
-              <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
-            </summary>
-            <div className="table-wrap">
-              <table style={{ marginTop: 16 }}>
-                <thead>
-                  <tr>
-                    <th>Code</th>
-                    <th>Product</th>
-                    <th className="num">Qty</th>
-                    <th className="num">Price</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {o.items.map((i) => (
-                    <tr key={i.id}>
-                      <td>{i.sku}</td>
-                      <td>
-                        {i.name} <span className="muted">{i.packSize}</span>
-                      </td>
-                      <td className="num">{i.quantity}</td>
-                      <td className="num">{typeof i.unitPrice === 'number' ? formatMoney(i.unitPrice) : 'On request'}</td>
+          <div key={o.id} className="panel order-card">
+            <form action={reorderAction} className="reorder">
+              <input type="hidden" name="orderId" value={o.id} />
+              <button type="submit">↻ Order again</button>
+            </form>
+            <details key={o.id} open={o.orderNumber === placed}>
+              <summary style={{ cursor: 'pointer', display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+                <strong>{o.orderNumber}</strong>
+                <span>Sent {date(o.createdAt)}</span>
+                <span>Delivery {date(o.deliveryDate)}</span>
+                <span>{formatMoney(o.total ?? 0)}{o.hasUnpricedItems ? ' +' : ''}</span>
+                <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+              </summary>
+              <div className="table-wrap">
+                <table style={{ marginTop: 16 }}>
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Product</th>
+                      <th className="num">Qty</th>
+                      <th className="num">Price</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {o.comment && <p><strong>Your comment:</strong> {o.comment}</p>}
-            {o.staffNote && <p className="notice"><strong>Fortimer:</strong> {o.staffNote}</p>}
-          </details>
+                  </thead>
+                  <tbody>
+                    {o.items.map((i) => (
+                      <tr key={i.id}>
+                        <td>{i.sku}</td>
+                        <td>
+                          {i.name} <span className="muted">{i.packSize}</span>
+                        </td>
+                        <td className="num">{i.quantity}</td>
+                        <td className="num">{typeof i.unitPrice === 'number' ? formatMoney(i.unitPrice) : 'On request'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {o.comment && <p><strong>Your comment:</strong> {o.comment}</p>}
+              {o.staffNote && <p className="notice"><strong>Fortimer:</strong> {o.staffNote}</p>}
+            </details>
+          </div>
         ))
       )}
     </section>
