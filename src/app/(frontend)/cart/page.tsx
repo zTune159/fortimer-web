@@ -1,0 +1,142 @@
+import Link from 'next/link'
+import { CheckoutForm } from '@/components/Forms'
+import { UNIT_LABEL } from '@/components/ProductCard'
+import { readCart } from '@/lib/cart'
+import { getCustomer, getPayloadClient } from '@/lib/payload'
+import { formatMoney, getClientPrices } from '@/lib/pricing'
+import { updateCartAction } from '../actions'
+
+export const metadata = { title: 'Wholesale order' }
+export const dynamic = 'force-dynamic'
+
+const tomorrow = () => {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  return d.toISOString().slice(0, 10)
+}
+
+export default async function CartPage() {
+  const cart = await readCart()
+  const ids = Object.keys(cart).map(Number)
+  const customer = await getCustomer()
+  const payload = await getPayloadClient()
+  const products = ids.length
+    ? (
+        await payload.find({
+          collection: 'products',
+          where: { id: { in: ids }, published: { equals: true } },
+          limit: ids.length,
+          depth: 0,
+          sort: 'name',
+        })
+      ).docs
+    : []
+  const prices = await getClientPrices(
+    customer,
+    products.map((p) => p.id),
+  )
+  let total = 0
+  let unpriced = false
+  for (const p of products) {
+    const price = prices.get(p.id)
+    if (price === undefined) unpriced = true
+    else total += price * cart[String(p.id)]
+  }
+
+  return (
+    <section>
+      <h1 className="page-title">Wholesale order</h1>
+      {products.length === 0 ? (
+        <p className="empty">
+          Your cart is empty. <Link href="/catalog"><u>Browse the catalogue</u></Link>.
+        </p>
+      ) : (
+        <div className="stack">
+          <form action={updateCartAction} className="panel table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Pack</th>
+                  <th className="num">Price</th>
+                  <th className="num">Quantity</th>
+                  <th className="num">Total</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {products.map((p) => {
+                  const qty = cart[String(p.id)]
+                  const price = prices.get(p.id)
+                  return (
+                    <tr key={p.id}>
+                      <td>
+                        <div className="muted">{p.sku}</div>
+                        <Link href={`/products/${p.slug}`}>{p.name}</Link>
+                        {p.available === false && <div className="muted">Currently out of stock</div>}
+                      </td>
+                      <td>{p.packSize}</td>
+                      <td className="num">
+                        {price !== undefined
+                          ? `${formatMoney(price)} / ${UNIT_LABEL[p.unit ?? 'pack']}`
+                          : 'On request'}
+                      </td>
+                      <td className="num">
+                        <input
+                          type="number"
+                          name={`qty-${p.id}`}
+                          min={0}
+                          max={9999}
+                          step="any"
+                          defaultValue={qty}
+                          aria-label={`Quantity of ${p.name}`}
+                        />
+                      </td>
+                      <td className="num">{price !== undefined ? formatMoney(price * qty) : '–'}</td>
+                      <td>
+                        <button className="link-button" name="remove" value={p.id}>
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <div className="totals">
+              <button className="secondary" type="submit" style={{ marginRight: 'auto' }}>
+                Update quantities
+              </button>
+              {customer ? (
+                <span>
+                  Total excl. VAT: {formatMoney(total)}
+                  {unpriced && <span className="muted"> + items priced on request</span>}
+                </span>
+              ) : (
+                <span className="muted">Log in to see your prices</span>
+              )}
+            </div>
+          </form>
+
+          <div className="panel">
+            {customer ? (
+              <>
+                <h2 style={{ marginTop: 0 }}>Delivery</h2>
+                <CheckoutForm minDate={tomorrow()} />
+              </>
+            ) : (
+              <p style={{ margin: 0 }}>
+                <Link href="/login?next=/cart" className="btn">
+                  Log in to send the order
+                </Link>{' '}
+                <span className="muted">
+                  Not a customer yet? <Link href="/#join"><u>Apply here</u></Link>.
+                </span>
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
