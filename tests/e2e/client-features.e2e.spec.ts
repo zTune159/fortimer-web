@@ -100,8 +100,8 @@ test('a client sees invoices, balance and a statement', async ({ page, request }
   await login(page)
   await page.goto('/invoices')
   // 286.20 + 530.75 open, minus a 24.90 credit note; 286.20 is overdue.
-  await expect(page.locator('.panel:has(> .muted:text-is("Balance due")) .price')).toHaveText('€792.05')
-  await expect(page.locator('.panel:has(> .muted:text-is("Overdue")) .price')).toHaveText('€286.20')
+  await expect(page.locator('.panel:has(> .muted:text-is("Balance due")) .stat-value')).toHaveText('€792.05')
+  await expect(page.locator('.panel:has(> .muted:text-is("Overdue")) .stat-value')).toHaveText('€286.20')
   await expect(page.getByText('Overdue').first()).toBeVisible()
   await expect(page.getByRole('row', { name: /DEMO-1001.*Paid/ })).toBeVisible()
 

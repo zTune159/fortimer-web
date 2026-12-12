@@ -38,12 +38,12 @@ export default async function AccountPage({
 
   return (
     <section className="stack">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+      <div className="page-head">
         <div>
-          <h1 className="page-title" style={{ marginBottom: 4 }}>{customer.company}</h1>
+          <h1 className="page-title">{customer.company}</h1>
           <span className="muted">{customer.email}</span>
         </div>
-        <div className="actions">
+        <div className="actions account-links">
           <Link href="/invoices" className="btn secondary">Invoices & statement</Link>
           <Link href="/favourites" className="btn secondary">♥ Favourites</Link>
           <form action={logoutAction}>
@@ -67,15 +67,15 @@ export default async function AccountPage({
               <button type="submit">↻ Order again</button>
             </form>
             <details key={o.id} open={o.orderNumber === placed}>
-              <summary style={{ cursor: 'pointer', display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-                <strong>{o.orderNumber}</strong>
-                <span>Sent {date(o.createdAt)}</span>
+              <summary className="order-summary">
+                <strong className="order-no">{o.orderNumber}</strong>
+                <span className="muted">Sent {date(o.createdAt)}</span>
                 <span>Delivery {date(o.deliveryDate)}</span>
-                <span>{formatMoney(o.total ?? 0)}{o.hasUnpricedItems ? ' +' : ''}</span>
+                <span className="order-total">{formatMoney(o.total ?? 0)}{o.hasUnpricedItems ? ' +' : ''}</span>
                 <span className={`status status-${o.status}`}>{STATUS_LABEL[o.status]}</span>
               </summary>
-              <div className="table-wrap">
-                <table style={{ marginTop: 16 }}>
+              <div className="order-items">
+                <table className="rtable compact">
                   <thead>
                     <tr>
                       <th>Code</th>
@@ -87,12 +87,12 @@ export default async function AccountPage({
                   <tbody>
                     {o.items.map((i) => (
                       <tr key={i.id}>
-                        <td>{i.sku}</td>
-                        <td>
+                        <td data-label="Code" className="code">{i.sku}</td>
+                        <td className="cell-main">
                           {i.name} <span className="muted">{i.packSize}</span>
                         </td>
-                        <td className="num">{i.quantity}</td>
-                        <td className="num">{typeof i.unitPrice === 'number' ? formatMoney(i.unitPrice) : 'On request'}</td>
+                        <td className="num" data-label="Qty">{i.quantity}</td>
+                        <td className="num" data-label="Price">{typeof i.unitPrice === 'number' ? formatMoney(i.unitPrice) : 'On request'}</td>
                       </tr>
                     ))}
                   </tbody>
