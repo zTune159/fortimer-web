@@ -7,6 +7,7 @@ import {
 } from '@/app/(frontend)/actions'
 import { formatMoney, isOfferActive } from '@/lib/pricing'
 import { productEmoji } from '@/lib/emoji'
+import { categoryPhoto, photoBg } from '@/lib/images'
 
 export const BADGE_LABEL: Record<string, string> = { new: 'New', offer: 'Special offer' }
 export const UNIT_LABEL: Record<string, string> = { pack: 'pack', kg: 'kg', box: 'box', pcs: 'pc' }
@@ -16,7 +17,10 @@ export function ProductPhoto({ product, size }: { product: Product; size?: 'larg
   const category = typeof product.category === 'object' ? (product.category as Category) : null
   return (
     <div className="photo">
-      {productEmoji(category?.name, product.name)}
+      <span className="photo-emoji" aria-hidden>{productEmoji(category?.name, product.name)}</span>
+      {!image?.url && (
+        <span className="stock" style={photoBg(categoryPhoto(category?.name, product.name), 700, 'transparent')} aria-hidden />
+      )}
       {image?.url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -167,6 +171,53 @@ export function ProductCard({
         {product.packSize && <span className="pack">{product.packSize}</span>}
         <PriceTag product={product} price={price} loggedIn={loggedIn} favourite={favourite} />
         <AddToCart product={product} alertActive={alertActive} back={back} />
+      </div>
+    </article>
+  )
+}
+
+/** Compact one-line product, used by the "Order desk" design. */
+export function ProductRow({
+  product,
+  price,
+  loggedIn,
+  favourite,
+  alertActive,
+  back = '/catalog',
+}: {
+  product: Product
+  price: number | undefined
+  loggedIn: boolean
+  favourite?: Favourite
+  alertActive?: boolean
+  back?: string
+}) {
+  const category = typeof product.category === 'object' ? (product.category as Category) : null
+  return (
+    <article className="card product-row">
+      <Link href={`/products/${product.slug}`} className="row-thumb" aria-hidden tabIndex={-1}>
+        {productEmoji(category?.name, product.name)}
+      </Link>
+      <div className="row-main">
+        <h3>
+          <Link href={`/products/${product.slug}`}>{product.name}</Link>
+          {product.badge && <span className={`pill pill-${product.badge}`}>{BADGE_LABEL[product.badge]}</span>}
+          {product.available === false && <span className="pill pill-out">Out of stock</span>}
+        </h3>
+        <span className="muted card-meta">
+          {product.sku}
+          {category ? ` · ${category.name}` : ''}
+          {product.packSize ? ` · ${product.packSize}` : ''}
+        </span>
+      </div>
+      <div className="row-price">
+        <PriceTag product={product} price={price} loggedIn={loggedIn} favourite={favourite} />
+      </div>
+      <div className="row-buy">
+        <AddToCart product={product} alertActive={alertActive} back={back} />
+      </div>
+      <div className="row-fav">
+        <FavouriteButton product={product} isFavourite={!!favourite} back={back} />
       </div>
     </article>
   )
