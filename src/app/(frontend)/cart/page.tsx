@@ -64,8 +64,8 @@ export default async function CartPage({
         </p>
       ) : (
         <div className="stack">
-          <form action={updateCartAction} className="panel table-wrap">
-            <table>
+          <form action={updateCartAction} className="panel cart-panel">
+            <table className="rtable cart-table">
               <thead>
                 <tr>
                   <th>Product</th>
@@ -82,18 +82,18 @@ export default async function CartPage({
                   const price = prices.get(p.id)
                   return (
                     <tr key={p.id}>
-                      <td>
+                      <td className="cell-main">
                         <div className="muted">{p.sku}</div>
                         <Link href={`/products/${p.slug}`}>{p.name}</Link>
                         {p.available === false && <div className="muted">Currently out of stock</div>}
                       </td>
-                      <td>{p.packSize}</td>
-                      <td className="num">
+                      <td data-label="Pack">{p.packSize || '–'}</td>
+                      <td className="num" data-label="Price">
                         {price !== undefined
                           ? `${formatMoney(price)} / ${UNIT_LABEL[p.unit ?? 'pack']}`
                           : 'On request'}
                       </td>
-                      <td className="num">
+                      <td className="num" data-label="Quantity">
                         <input
                           type="number"
                           name={`qty-${p.id}`}
@@ -104,8 +104,8 @@ export default async function CartPage({
                           aria-label={`Quantity of ${p.name}`}
                         />
                       </td>
-                      <td className="num">{price !== undefined ? formatMoney(price * qty) : '–'}</td>
-                      <td>
+                      <td className="num" data-label="Total">{price !== undefined ? formatMoney(price * qty) : '–'}</td>
+                      <td className="cell-action">
                         <button className="link-button" name="remove" value={p.id}>
                           Remove
                         </button>
@@ -116,7 +116,7 @@ export default async function CartPage({
               </tbody>
             </table>
             <div className="totals">
-              <button className="secondary" type="submit" style={{ marginRight: 'auto' }}>
+              <button className="secondary" type="submit">
                 Update quantities
               </button>
               {customer ? (

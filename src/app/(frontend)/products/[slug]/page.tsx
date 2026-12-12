@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <section>
-      <p className="muted">
+      <p className="muted breadcrumb">
         <Link href="/catalog">Catalogue</Link>
         {category && (
           <>
@@ -51,11 +51,11 @@ export default async function ProductPage({ params }: { params: Params }) {
       </p>
       <div className="product-detail">
         <ProductPhoto product={product} size="large" />
-        <div className="stack">
-          <span className="muted">Code {product.sku}</span>
-          <h1 style={{ margin: 0 }}>{product.name}</h1>
+        <div className="stack product-info">
+          <span className="muted code">Code {product.sku}</span>
+          <h1 className="product-name">{product.name}</h1>
           {product.packSize && <div>Pack: {product.packSize}</div>}
-          {product.description && <p style={{ lineHeight: 1.6 }}>{product.description}</p>}
+          {product.description && <p className="lead">{product.description}</p>}
           <PriceTag
             product={product}
             price={prices.get(product.id)}
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               to see your price.
             </p>
           )}
-          <div className="actions">
+          <div className="actions buy-row">
             <AddToCart
               product={product}
               alertActive={alerts.has(product.id)}

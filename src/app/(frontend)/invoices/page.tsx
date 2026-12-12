@@ -18,20 +18,20 @@ export default async function InvoicesPage() {
   return (
     <section className="stack">
       <h1 className="page-title">Invoices</h1>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
-        <div className="panel">
+      <div className="summary-grid">
+        <div className="panel stat">
           <div className="muted">Balance due</div>
-          <div className="price" style={{ fontSize: 28 }}>{formatMoney(balance)}</div>
+          <div className="stat-value">{formatMoney(balance)}</div>
         </div>
-        <div className="panel">
+        <div className={`panel stat ${overdue > 0 ? 'stat-alert' : ''}`}>
           <div className="muted">Overdue</div>
-          <div className="price" style={{ fontSize: 28, color: overdue > 0 ? '#a33' : undefined }}>
+          <div className="stat-value">
             {formatMoney(overdue)}
           </div>
         </div>
-        <form className="panel form" action="/invoices/statement">
+        <form className="panel form statement-form" action="/invoices/statement">
           <strong>Account statement</strong>
-          <div className="form-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="form-grid two">
             <label>
               From
               <input type="date" name="from" defaultValue={period.from} required />
@@ -48,8 +48,8 @@ export default async function InvoicesPage() {
       {rows.length === 0 ? (
         <p className="empty">No invoices yet.</p>
       ) : (
-        <div className="panel table-wrap">
-          <table>
+        <div className="panel">
+          <table className="rtable">
             <thead>
               <tr>
                 <th>Number</th>
@@ -64,15 +64,15 @@ export default async function InvoicesPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.invoiceNumber}</td>
-                  <td>{fmtDate(r.invoiceDate)}</td>
-                  <td>{fmtDate(r.dueDate)}</td>
-                  <td className="num">{formatMoney(r.signed)}</td>
-                  <td className="num">{formatMoney(r.outstanding)}</td>
-                  <td>
+                  <td className="cell-main">{r.invoiceNumber}</td>
+                  <td data-label="Date">{fmtDate(r.invoiceDate)}</td>
+                  <td data-label="Due">{fmtDate(r.dueDate)}</td>
+                  <td className="num" data-label="Amount">{formatMoney(r.signed)}</td>
+                  <td className="num" data-label="Outstanding">{formatMoney(r.outstanding)}</td>
+                  <td data-label="Status">
                     <span className={`status inv-${r.state}`}>{STATE_LABEL[r.state]}</span>
                   </td>
-                  <td>
+                  <td className="cell-action">
                     {r.url && (
                       <a href={r.url} target="_blank" rel="noreferrer">
                         <u>PDF ↓</u>

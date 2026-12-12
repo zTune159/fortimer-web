@@ -15,7 +15,7 @@ export default async function LoginPage({
   if (await getCustomer()) redirect('/account')
   return (
     <section>
-      <div className="panel narrow">
+      <div className="panel narrow login-panel">
         <h1 style={{ marginTop: 0 }}>Customer account</h1>
         <p className="muted">Log in to see your prices and send orders.</p>
         <LoginForm next={next} />

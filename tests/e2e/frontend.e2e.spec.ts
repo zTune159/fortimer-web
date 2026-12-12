@@ -22,7 +22,7 @@ test('a client sees their own prices and sends an order request', async ({ page 
   await page.getByLabel('Email').fill(CLIENT.email)
   await page.getByLabel('Password').fill(CLIENT.password)
   await page.getByRole('button', { name: 'Log in' }).click()
-  await expect(page.getByRole('link', { name: '● Demo Restaurant OÜ' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'My account, Demo Restaurant OÜ' })).toBeVisible()
 
   // S-701 has a client price of 6.90 (base 7.50); S-702 uses the base price 8.50.
   await page.goto('/catalog?q=S-70')

@@ -45,7 +45,7 @@ export function PriceTag({
   if (!loggedIn || price === undefined) return <div className="price">Price on request</div>
   const offer = isOfferActive(favourite)
   return (
-    <div className="stack" style={{ gap: 6 }}>
+    <div className="stack price-block">
       <div className="price">
         {offer && <span className="offer-tag">Your offer</span>}
         {formatMoney(price)} <small>/ {UNIT_LABEL[product.unit ?? 'pack']} excl. VAT</small>
@@ -157,14 +157,14 @@ export function ProductCard({
         <FavouriteButton product={product} isFavourite={!!favourite} back={back} />
       </div>
       <div className="body">
-        <span className="muted">
+        <span className="muted card-meta">
           {product.sku}
           {category ? ` · ${category.name}` : ''}
         </span>
         <h3>
           <Link href={`/products/${product.slug}`}>{product.name}</Link>
         </h3>
-        {product.packSize && <span>{product.packSize}</span>}
+        {product.packSize && <span className="pack">{product.packSize}</span>}
         <PriceTag product={product} price={price} loggedIn={loggedIn} favourite={favourite} />
         <AddToCart product={product} alertActive={alertActive} back={back} />
       </div>

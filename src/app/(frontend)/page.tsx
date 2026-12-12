@@ -30,42 +30,80 @@ export default async function HomePage() {
   return (
     <>
       <section className="hero">
-        <span className="eyebrow">B2B · HoReCa · Baltics</span>
-        <h1>Quality food. For professional kitchens.</h1>
-        <p>Fish, seafood, meat and ingredients for restaurants, hotels and foodservice.</p>
-        <Link href="/catalog" className="btn">
-          Explore products →
-        </Link>
-        {!customer && (
-          <Link href="/#join" className="btn secondary">
-            Become a customer
-          </Link>
-        )}
+        <div className="hero-inner">
+          <div className="hero-text">
+            <span className="eyebrow">B2B · HoReCa · Estonia &amp; Latvia</span>
+            <h1>Quality food for professional kitchens.</h1>
+            <p>Fish, seafood, meat and ingredients for restaurants, hotels and foodservice.</p>
+            <div className="hero-actions">
+              <Link href="/catalog" className="btn btn-lg">
+                Explore products →
+              </Link>
+              {customer ? (
+                <Link href="/account" className="btn btn-lg ghost">
+                  My orders
+                </Link>
+              ) : (
+                <Link href="/#join" className="btn btn-lg ghost">
+                  Become a customer
+                </Link>
+              )}
+            </div>
+          </div>
+          <ol className="hero-steps">
+            <li>
+              <strong>Your own prices</strong>
+              <span>Log in to see the prices agreed for your business.</span>
+            </li>
+            <li>
+              <strong>Order in minutes</strong>
+              <span>Search by name or code, or repeat a past order in one tap.</span>
+            </li>
+            <li>
+              <strong>Confirmed by our team</strong>
+              <span>We check every order request and confirm it in your account.</span>
+            </li>
+          </ol>
+        </div>
       </section>
       <div className="strip">
-        <span>✓ Wholesale supply</span>
-        <span>✓ HoReCa specialists</span>
-        <span>✓ Estonia and Latvia</span>
-        <span>✓ Individual pricing</span>
+        <span>Wholesale supply</span>
+        <span>HoReCa specialists</span>
+        <span>Estonia and Latvia</span>
+        <span>Individual pricing</span>
       </div>
 
-      <section>
-        <span className="eyebrow">Our range</span>
-        <h2>Everything for your kitchen</h2>
-        <div className="grid">
+      <section className="range">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Our range</span>
+            <h2>Everything for your kitchen</h2>
+          </div>
+          <Link href="/catalog" className="more">
+            Full catalogue →
+          </Link>
+        </div>
+        <div className="category-grid">
           {categories.map((c) => (
             <Link key={c.id} href={`/catalog?category=${c.slug}`} className="category-card">
-              <div style={{ fontSize: 40 }}>{productEmoji(c.name)}</div>
-              {c.name}
+              <span className="category-icon">{productEmoji(c.name)}</span>
+              <span className="category-name">{c.name}</span>
             </Link>
           ))}
         </div>
       </section>
 
       {featured.length > 0 && (
-        <section id="offers">
-          <span className="eyebrow">Don&apos;t miss</span>
-          <h2>New arrivals & special offers</h2>
+        <section id="offers" className="featured">
+          <div className="section-head">
+            <div>
+              <span className="eyebrow">Don&apos;t miss</span>
+              <h2>New arrivals &amp; special offers</h2>
+            </div>
+            <Link href="/catalog?badge=offer" className="more">
+              All offers →
+            </Link>
+          </div>
           <div className="grid">
             {featured.map((p) => (
               <ProductCard
@@ -82,7 +120,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="about" className="dark">
+      <section id="about" className="dark about">
         <span className="eyebrow">Your B2B partner</span>
         <h2>You cook. We deliver.</h2>
         <p>
@@ -96,8 +134,8 @@ export default async function HomePage() {
         <section id="join">
           <span className="eyebrow">Work with us</span>
           <h2>Become a customer</h2>
-          <div className="panel" style={{ maxWidth: 820 }}>
-            <p style={{ marginTop: 0 }}>
+          <div className="panel join-panel">
+            <p className="lead">
               Tell us about your business. We&apos;ll get back to you with our range, prices and
               samples, and set up your customer account with your own prices.
             </p>
