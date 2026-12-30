@@ -4,22 +4,24 @@ import { cutsHref, DRAWINGS, type DrawingKey } from '@/lib/drawings'
 export function CutDrawing({
   drawing,
   parts,
+  entire = false,
   label,
   className = '',
 }: {
   drawing: DrawingKey
   parts?: string[]
+  /** Also picks out the head and fins, for animals sold whole. */
+  entire?: boolean
   label?: string
   className?: string
 }) {
   const d = DRAWINGS[drawing]
   const names = Object.keys(d.parts)
   const on = parts ?? names
-  const whole = on.length === names.length
   return (
     <svg
       viewBox={d.viewBox.join(' ')}
-      className={`cut-drawing ${whole ? 'whole' : ''} ${className}`}
+      className={`cut-drawing ${entire ? 'entire' : ''} ${className}`}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

@@ -1,16 +1,60 @@
 import Link from 'next/link'
-import { CutChart, type ChartCategory } from '@/components/CutChart'
+import { CutChart, type ChartCategory, type ChartProduct } from '@/components/CutChart'
 import { CutDrawing } from '@/components/CutDrawing'
 import { ApplyForm } from '@/components/Forms'
 import { ProductCard } from '@/components/ProductCard'
 import { Reveal } from '@/components/Reveal'
-import { categoryDrawing, categoryTone, productDrawing } from '@/lib/drawings'
+import { DRAWINGS, categoryDrawing, categoryTone, productDrawing } from '@/lib/drawings'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
+import type { Product } from '@/payload-types'
 import { getClientPrices, getFavourites, getStockAlerts } from '@/lib/pricing'
 
 export const dynamic = 'force-dynamic'
 
 const plural = (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`
+
+type Item = Pick<Product, 'id' | 'name' | 'slug' | 'packSize'>
+
+/** One product per cut, then one per kind of animal, each time the cuts with the most products first. */
+function chartProducts(items: Item[], category: string): ChartProduct[] {
+  const lead = categoryDrawing(category)
+  const groups = new Map<string, ChartProduct[]>()
+  const all = items.map((p) => ({
+    id: p.id,
+    slug: p.slug ?? '',
+    name: p.name,
+    packSize: p.packSize ?? '',
+    ...productDrawing(p.name, category),
+  }))
+  for (const p of all) {
+    const key = `${p.drawing} ${p.parts}`
+    groups.set(key, [...(groups.get(key) ?? []), p])
+  }
+  return [...groups.values()]
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || b.length - a.length)
+    .slice(0, 16)
+    .map((g) => g[0])
+
+  function rank(p: ChartProduct) {
+    const isCut = p.parts.length < Object.keys(DRAWINGS[p.drawing].parts).length
+    return (p.drawing === lead ? 0 : 2) + (isCut ? 0 : 1) + (p.drawing === 'box' ? 2 : 0)
+  }
+}
+
+/** Widths, out of 12, that fill every row of the range whatever the number of categories. */
+function rangeSpans(count: number): number[] {
+  const rows = [
+    [5, 4, 3],
+    [3, 5, 4],
+    [7, 5],
+  ]
+  const spans: number[] = []
+  for (let r = 0; spans.length < count; r++) {
+    const left = count - spans.length
+    spans.push(...(left === 1 ? [12] : left === 2 || left === 4 ? [7, 5] : rows[r % 3]))
+  }
+  return spans
+}
 
 export default async function HomePage() {
   const payload = await getPayloadClient()
@@ -23,7 +67,14 @@ export default async function HomePage() {
       limit: 1000,
       depth: 0,
       sort: 'name',
-      select: { name: true, slug: true, packSize: true, category: true, sku: true, available: true },
+      select: {
+        name: true,
+        slug: true,
+        packSize: true,
+        category: true,
+        sku: true,
+        available: true,
+      },
     }),
     payload.find({
       collection: 'products',
@@ -43,7 +94,9 @@ export default async function HomePage() {
   const range = categories
     .map((c) => ({
       category: c,
-      items: products.filter((p) => (typeof p.category === 'object' ? p.category.id : p.category) === c.id),
+      items: products.filter(
+        (p) => (typeof p.category === 'object' ? p.category.id : p.category) === c.id,
+      ),
     }))
     .filter((r) => r.items.length > 0)
   const charts: ChartCategory[] = range.map(({ category: c, items }) => ({
@@ -51,21 +104,20 @@ export default async function HomePage() {
     name: c.name,
     tone: categoryTone(c.name),
     drawing: categoryDrawing(c.name),
-    products: items.slice(0, 12).map((p) => ({
-      id: p.id,
-      slug: p.slug ?? '',
-      name: p.name,
-      packSize: p.packSize ?? '',
-      ...productDrawing(p.name, c.name),
-    })),
+    products: chartProducts(items, c.name),
   }))
   // Beef has the clearest chart, so the page opens on it when there is any.
   charts.sort((a, b) => Number(b.tone === 'beef') - Number(a.tone === 'beef'))
   const sample = range
-    .map((r) => ({ ...r.items.find((p) => p.available !== false), tone: categoryTone(r.category.name) }))
+    .map((r) => ({
+      ...r.items.find((p) => p.available !== false),
+      tone: categoryTone(r.category.name),
+    }))
     .filter((p) => p.name)
     .filter((_, i) => i % 2 === 1)
     .slice(0, 4)
+
+  const spans = rangeSpans(range.length)
 
   const words = (
     <>
@@ -124,8 +176,13 @@ export default async function HomePage() {
       <section className="range">
         <h2>The range</h2>
         <Reveal className="range-blocks">
-          {range.map(({ category: c, items }) => (
-            <Link key={c.id} href={`/catalog?category=${c.slug}`} className={`tone-${categoryTone(c.name)}`}>
+          {range.map(({ category: c, items }, i) => (
+            <Link
+              key={c.id}
+              href={`/catalog?category=${c.slug}`}
+              className={`tone-${categoryTone(c.name)}`}
+              style={{ '--span': spans[i] } as React.CSSProperties}
+            >
               <strong>{c.name}</strong>
               <span>{plural(items.length)}</span>
               <CutDrawing drawing={categoryDrawing(c.name)} />
@@ -138,7 +195,7 @@ export default async function HomePage() {
         <section id="offers">
           <div className="section-head">
             <h2>New and on offer</h2>
-            <Link href="/catalog?badge=offer">All special offers</Link>
+            <Link href="/catalog">Whole catalogue</Link>
           </div>
           <div className="grid">
             {featured.map((p) => (
@@ -190,8 +247,9 @@ export default async function HomePage() {
         <div>
           <h2>A frozen food wholesaler in Tallinn</h2>
           <p>
-            Fortimer is one of the leading frozen food wholesalers in Estonia. We supply restaurants, hotels, cafés and
-            foodservice businesses in Estonia and Latvia, and help you put together the right range for your kitchen.
+            Fortimer is one of the leading frozen food wholesalers in Estonia. We supply
+            restaurants, hotels, cafés and foodservice businesses in Estonia and Latvia, and help
+            you put together the right range for your kitchen.
           </p>
           <p>Fortimer OÜ, Järve 54, 11314 Tallinn</p>
         </div>
@@ -210,11 +268,17 @@ export default async function HomePage() {
           </details>
           <details>
             <summary>Is my order final when I send it?</summary>
-            <p>No. It is a request until our team confirms it. The status in your account shows when that happens.</p>
+            <p>
+              No. It is a request until our team confirms it. The status in your account shows when
+              that happens.
+            </p>
           </details>
           <details>
             <summary>What if something is out of stock?</summary>
-            <p>Customers can ask for an email from the product page. We send it when the product is back.</p>
+            <p>
+              Customers can ask for an email from the product page. We send it when the product is
+              back.
+            </p>
           </details>
         </div>
       </section>
@@ -224,8 +288,8 @@ export default async function HomePage() {
           <div>
             <h2>Become a customer</h2>
             <p>
-              Tell us about your business. We&apos;ll get back to you about our range, prices and samples, and set up
-              your account with your own prices.
+              Tell us about your business. We&apos;ll get back to you about our range, prices and
+              samples, and set up your account with your own prices.
             </p>
             <CutDrawing drawing="chicken" />
           </div>

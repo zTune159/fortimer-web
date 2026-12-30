@@ -430,6 +430,202 @@ def roe(r, seed):
 D['tobiko'] = roe(23, 3)
 D['masago'] = roe(14, 5)
 
+# ---------------------------------------------------------------- duck and other birds
+duck = shape(
+    (196, 96), (238, 84), (282, 104), (296, 148), (288, 200), (300, 250), (360, 268), (460, 250), (570, 236), (680, 226),
+    (760, 196), (806, 178, 1), (800, 236), (764, 310), (690, 380), (590, 428), (470, 440), (350, 424), (262, 380),
+    (218, 316), (212, 250), (216, 196), (190, 164), (180, 126),
+)
+dwing = shape((400, 300), (480, 282), (580, 280), (690, 262), (740, 262), (690, 326), (600, 366), (500, 374), (420, 350))
+dleg = shape((470, 392), (540, 384), (580, 420), (556, 466), (520, 496), (500, 540), (476, 540), (476, 496), (452, 450))
+dfoot = lambda x, y: unary_union([line((x + 6, y - 130), (x, y - 8), w=17, smooth=False), Polygon([(x + 16, y - 16), (x - 74, y + 10), (x - 40, y + 14), (x - 10, y + 12), (x + 22, y + 12)])])
+D['duck'] = drawing(
+    unary_union([duck, dleg]),
+    [
+        dwing.buffer(GAP / 2).boundary.buffer(GAP / 2),
+        dleg.buffer(GAP / 2).boundary.buffer(GAP / 2).difference(dwing),
+        line((190, 226), (250, 222), (330, 240)),
+        line((690, 200), (720, 290), (760, 340)).difference(dwing.buffer(GAP / 2)),
+    ],
+    {'breast': [(300, 340)], 'wing': [(560, 320)], 'leg': [(510, 440)], 'back': [(640, 380)]},
+    back=unary_union([shape((190, 122), (150, 138), (98, 148), (96, 168), (150, 176), (196, 166)), dfoot(488, 600), dfoot(580, 588)]),
+    marks=ell(230, 128, 8, 8),
+)
+
+# ---------------------------------------------------------------- game
+deer = shape(
+    (246, 178), (282, 214), (306, 262), (370, 276), (480, 282), (600, 270), (700, 262), (768, 286), (790, 340),
+    (778, 400), (752, 440), (770, 490), (762, 550), (764, 616), (772, 650, 1), (728, 650, 1), (732, 612), (728, 550), (722, 496), (690, 452),
+    (650, 424), (560, 440), (460, 446), (404, 440), (398, 500), (392, 560), (394, 616), (404, 650, 1), (358, 650, 1), (364, 612), (358, 550), (352, 480),
+    (316, 420), (274, 380), (244, 320), (222, 266), (196, 252), (150, 262), (104, 262), (92, 244), (110, 224), (156, 196), (192, 168),
+)
+deerear = shape((236, 180), (270, 150), (312, 140), (300, 172), (262, 200))
+antler = unary_union([
+    limb([(214, 168), (196, 110), (220, 60), (270, 20)], [17, 14, 12, 6]), limb([(200, 116), (160, 90), (146, 50)], [12, 10, 5]),
+    limb([(216, 66), (196, 34), (196, 0)], [11, 9, 5]), limb([(236, 166), (290, 116), (340, 90), (350, 40)], [15, 13, 11, 5]),
+    limb([(296, 112), (300, 76), (290, 50)], [11, 9, 5]),
+])
+dl = lambda x: shape((x, 410), (x + 66, 410), (x + 44, 500), (x + 42, 570), (x + 48, 642, 1), (x + 6, 642, 1), (x + 12, 570), (x + 10, 500))
+D['deer'] = drawing(
+    deer.union(deerear),
+    [
+        deerear.buffer(GAP).difference(deerear),
+        line((190, 150), (232, 214), (206, 280)).difference(deerear.buffer(GAP)),
+        line((330, 220), (322, 320), (262, 380)),
+        line((440, 240), (430, 340), (436, 480)),
+        line((426, 356), (560, 360), (660, 358)),
+        line((428, 320), (540, 320), (658, 320)),
+        line((650, 230), (646, 340), (668, 470)),
+        line((320, 432), (410, 436)), line((690, 466), (800, 446)),
+    ],
+    {
+        'neck': [(270, 290)], 'shoulder': [(380, 360)], 'loin': [(540, 292)], 'tenderloin': [(540, 340)],
+        'belly': [(540, 400)], 'leg': [(720, 350)], 'shank': [(376, 520), (744, 520)],
+    },
+    back=unary_union([antler, dl(430), dl(620), limb([(776, 296), (806, 320), (800, 350)], [22, 22, 8])]),
+    marks=ell(180, 208, 6, 7),
+)
+rabbit = shape(
+    (196, 250), (236, 226), (280, 240), (312, 276), (380, 262), (470, 236), (570, 236), (660, 276), (716, 346), (724, 430),
+    (700, 480), (690, 512, 1), (520, 512, 1), (470, 500), (420, 482), (392, 500), (380, 512, 1), (300, 512, 1), (318, 490), (330, 440), (300, 400), (268, 360),
+    (220, 350), (172, 336), (150, 306), (166, 272),
+)
+thighr = shape((520, 360), (580, 316), (650, 330), (690, 390), (680, 450), (640, 480), (660, 506, 1), (500, 506, 1), (540, 470), (508, 420))
+D['rabbit'] = drawing(
+    rabbit,
+    [thighr.boundary.buffer(GAP / 2),
+     line((330, 220), (322, 330), (262, 390)), line((440, 220), (426, 340), (430, 510))],
+    {'shoulder': [(380, 380)], 'loin': [(480, 300)], 'leg': [(600, 420)]},
+    back=unary_union([limb([(236, 240), (262, 160), (326, 90)], [30, 46, 20]), limb([(262, 246), (320, 180), (396, 140)], [28, 42, 18]), ell(738, 420, 32, 30)]),
+    marks=ell(206, 290, 8, 9),
+)
+
+# ---------------------------------------------------------------- more seafood
+def mirror(g, x=400):
+    return unary_union([g, affinity.scale(g, -1, 1, origin=(x, 0))])
+
+
+shell = shape((210, 250), (290, 190), (400, 174), (510, 190), (590, 250), (606, 310), (560, 372), (480, 410), (400, 418), (320, 410), (240, 372), (194, 310))
+claw = limb([(250, 240), (190, 200), (150, 150)], [34, 34, 40]).union(shape((180, 176), (110, 160), (84, 90), (120, 28), (170, 10, 1), (146, 80), (164, 104), (206, 40, 1), (222, 100), (212, 156)))
+crablegs = unary_union([limb([(230, 280 + i * 34), (130 - i * 4, 250 + i * 50), (50 + i * 22, 330 + i * 56)], [30, 24, 7]) for i in range(4)])
+D['crab'] = drawing(
+    unary_union([shell, mirror(claw).difference(shell.buffer(GAP)), mirror(crablegs).difference(shell.buffer(GAP))]).buffer(0),
+    [], {'body': [(400, 300)]},
+    marks=unary_union([mirror(ell(352, 224, 10, 12))]),
+)
+crabarms = unary_union([mirror(claw), mirror(crablegs)]).difference(shell.buffer(GAP))
+D['crab']['parts'] = {'body': {'d': path(shell), 'at': [400, 300]}, 'leg': {'d': path(crabarms), 'at': [100, 300]}}
+D['crab'].pop('rest', None)
+
+ltail = [ell(500 + i * 52, 300, 34, 78 - i * 7) for i in range(6)]
+lt = None
+for t in reversed(ltail):
+    lt = t if lt is None else lt.difference(t.buffer(GAP)).union(t)
+carapace = shape((210, 300, 1), (280, 250), (380, 222), (470, 226), (492, 260), (494, 300), (492, 340), (470, 374), (380, 378), (280, 350))
+lt = lt.difference(carapace.buffer(GAP))
+lclaw = limb([(330, 240), (250, 190), (200, 150)], [22, 22, 26]).union(shape((226, 176), (150, 170), (80, 130), (30, 60, 1), (100, 92), (120, 84), (80, 40, 1), (150, 50), (210, 90), (240, 140)))
+updown = lambda g: unary_union([g, affinity.scale(g, 1, -1, origin=(0, 300))])
+D['lobster'] = {
+    'viewBox': [20, 24, 960, 552],
+    'back': path(unary_union([
+        updown(unary_union([limb([(380 + i * 34, 240), (400 + i * 40, 160), (380 + i * 50, 100)], [16, 13, 6]) for i in range(3)])),
+        updown(limb([(240, 290), (120, 262), (30, 270)], [8, 6, 3])),
+    ]).difference(carapace.buffer(GAP))),
+    'rest': path(unary_union([carapace, updown(lclaw).difference(carapace.buffer(GAP))])),
+    'parts': {'tail': {'d': path(unary_union([lt] + [ell(842 + dx, 300 + dy, 58, 24, r).difference(lt.buffer(GAP / 2)) for dx, dy, r in ((0, -52, -34), (30, -4, 0), (0, 52, 34))])), 'at': [600, 300]}},
+    'marks': path(updown(ell(272, 276, 8, 8))),
+}
+
+fan_edge = [(400 + 290 * math.sin(math.radians(a)) * (1 + 0.035 * (i % 2)), 470 - 330 * math.cos(math.radians(a)) * (1 + 0.035 * (i % 2))) for i, a in enumerate(range(-78, 79, 6))]
+scallop = shape((370, 480), *fan_edge, (430, 480)).union(Polygon([(310, 470), (490, 470), (474, 520), (326, 520)]))
+ribs = [line((400 + 40 * math.sin(math.radians(a)), 470 - 40 * math.cos(math.radians(a))), (400 + 268 * math.sin(math.radians(a)), 470 - 304 * math.cos(math.radians(a))), w=6) for a in range(-60, 61, 20)]
+D['scallop'] = {'viewBox': [90, 116, 620, 414], 'parts': {'shell': {'d': path(scallop.difference(unary_union(ribs))), 'at': [400, 330]}}}
+
+mus = lambda: shape((120, 330, 1), (170, 250), (270, 180), (400, 150), (530, 166), (620, 226), (640, 300), (600, 360), (500, 396), (380, 400), (250, 380))
+rings = [line((230 + i * 80, 372 - i * 2), (330 + i * 78, 300 - i * 8), (340 + i * 72, 190), w=6) for i in range(4)]
+m1, m2 = mus().difference(unary_union(rings)), affinity.translate(affinity.rotate(mus(), 24), 60, 90)
+D['mussel'] = drawing(mus(), [], {'shell': []}, back=m2)
+D['mussel']['parts'] = {'shell': {'d': path(m1), 'at': [400, 280]}}
+D['mussel'].pop('rest', None)
+lips = lambda k: shape(*[(400 + (250 + 16 * (i % 2)) * k * math.cos(t) * (0.8 if math.cos(t) < 0 else 1.06), 300 + (170 + 14 * (i % 2)) * k * math.sin(t)) for i, t in enumerate([2 * math.pi * j / 22 for j in range(22)])])
+D['oyster'] = {'viewBox': [170, 100, 520, 400], 'back': path(lips(1).difference(lips(0.8).buffer(GAP / 2))), 'parts': {'meat': {'d': path(lips(0.8).difference(line((290, 330), (400, 260), (520, 300), w=7))), 'at': [420, 310]}}}
+
+# ---------------------------------------------------------------- more fish
+D['flatfish'] = fish(
+    [(60, 300), (110, 236), (220, 176), (360, 146), (500, 160), (640, 220), (720, 264)],
+    [(720, 312), (640, 356), (500, 416), (360, 430), (220, 400), (110, 350)],
+    [(780, 220), (838, 206), (846, 288), (838, 370), (780, 356)],
+    [[(120, 226), (230, 126), (370, 88), (520, 104), (660, 176), (712, 250)], [(120, 352), (230, 450), (370, 488), (520, 472), (660, 400), (712, 326)]],
+    [line((216, 280), (440, 288), (730, 288)), line((716, 200), (706, 288), (716, 380))],
+    {'loin': [(460, 220)], 'belly': [(460, 350)], 'tail': [(790, 288)]},
+    [(204, 120), (232, 280), (204, 460)], (132, 262, 10, 10),
+    stripes=[ell(x, y, 9, 8) for x, y in [(320, 210), (420, 190), (520, 220), (600, 250), (330, 370), (450, 384), (560, 350)]] + [ell(168, 232, 10, 10)],
+)
+D['herring'] = fish(
+    [(50, 262), (120, 220), (230, 190), (360, 178), (500, 186), (640, 214), (760, 242)],
+    [(760, 272), (640, 300), (500, 330), (360, 336), (230, 324), (120, 294)],
+    [(800, 226), (872, 168, 1), (838, 257), (872, 346, 1), (800, 288)],
+    [[(400, 186), (424, 132), (478, 142), (500, 192)], [(560, 310), (600, 344), (650, 330), (660, 290)], [(420, 326), (446, 368), (476, 356), (480, 322)]],
+    [line((230, 256), (500, 252), (770, 257)), line((754, 180), (744, 257), (754, 330))],
+    {'loin': [(480, 220)], 'belly': [(480, 296)], 'tail': [(806, 257)]},
+    [(212, 160), (238, 256), (208, 350)], (126, 246, 11, 11),
+)
+eel = limb([(70, 250), (180, 210), (310, 280), (430, 380), (560, 350), (640, 240), (760, 200), (860, 260), (930, 330)], [44, 78, 80, 78, 74, 68, 58, 38, 8])
+D['eel'] = drawing(eel, [line((186, 150), (204, 220), (176, 280))], {'body': [(320, 290)]}, marks=ell(92, 238, 8, 8),
+                   back=limb([(300, 226), (440, 318), (536, 296), (606, 200), (750, 142), (880, 226), (946, 330)], [8, 30, 34, 32, 32, 26, 6]).difference(eel.buffer(GAP)))
+
+D['ikura'] = roe(36, 9)
+
+# ---------------------------------------------------------------- store cupboard
+bottle = shape((330, 60, 1), (430, 60, 1), (430, 180, 1), (450, 230), (500, 280), (510, 340), (510, 620, 1), (250, 620, 1), (250, 340), (260, 280), (310, 230), (330, 180, 1))
+D['bottle'] = {'viewBox': [130, 24, 500, 602], 'back': path(unary_union([Polygon([(322, 30), (438, 30), (438, 92), (322, 92)]), bottle.difference(Polygon([(230, 370), (530, 370), (530, 560), (230, 560)]).buffer(GAP)).difference(Polygon([(300, 92), (460, 92), (460, 100), (300, 100)]))])),
+               'parts': {'label': {'d': path(Polygon([(250, 370), (510, 370), (510, 560), (250, 560)])), 'at': [380, 465]}}}
+tin = ell(400, 210, 230, 62)
+D['tin'] = {'viewBox': [160, 140, 480, 330], 'back': path(unary_union([Polygon([(170, 224), (630, 224), (630, 400), (170, 400)]), ell(400, 400, 230, 62)]).difference(tin.buffer(GAP))),
+            'parts': {'lid': {'d': path(tin.difference(ell(400, 210, 200, 48).boundary.buffer(3))), 'at': [400, 210]}}, 'marks': path(ell(480, 206, 38, 16).difference(ell(480, 206, 24, 8)))}
+loops = []
+for i, (x, w) in enumerate([(210, 150), (300, 190), (420, 170), (500, 180), (590, 140), (360, 120), (470, 110)]):
+    top_y = [190, 140, 120, 150, 200, 200, 210][i]
+    loops.append(unary_union([limb([(x - w / 2 + k * 18, 300), (x - w / 4 + k * 10, top_y + k * 20), (x + w / 4 - k * 10, top_y + k * 20), (x + w / 2 - k * 18, 300)], [11] * 4) for k in range(3)]))
+pile = None
+for l in loops:
+    pile = l if pile is None else pile.difference(l.buffer(4)).union(l)
+D['noodles'] = {'viewBox': [100, 60, 600, 502], 'back': path(bowl.union(unary_union([limb([(470, 292), (640, 70)], [12, 16]), limb([(510, 292), (690, 90)], [12, 16])]).difference(pile.buffer(GAP)))),
+                'parts': {'noodle': {'d': path(pile.intersection(Polygon([(100, 60), (700, 60), (700, 292), (100, 292)]))), 'at': [400, 200]}}}
+random.seed(8)
+chips = None
+for i in range(13):
+    x = 190 + i * 34
+    c = affinity.rotate(Polygon([(x - 17, 90 + random.uniform(-40, 70)), (x + 17, 90 + random.uniform(-40, 70)), (x + 17, 420), (x - 17, 420)]), (i - 6) * 3.4 + random.uniform(-5, 5), origin=(x, 420))
+    chips = c if chips is None else chips.difference(c.buffer(GAP / 2)).union(c)
+bag = shape((160, 300, 1), (280, 336), (400, 346), (520, 336), (640, 300, 1), (590, 590, 1), (210, 590, 1))
+D['fries'] = {'viewBox': [100, 30, 600, 566], 'back': path(bag), 'parts': {'chip': {'d': path(chips.difference(bag.buffer(GAP))), 'at': [400, 200]}}}
+
+
+def dumpling(x, y, k):
+    base = shape((-190, 60), (-150, -30), (-60, -96), (0, -106), (60, -96), (150, -30), (190, 60), (100, 92), (0, 98), (-100, 92))
+    pleats = [line((a * 1.02, -110 + abs(a) * 0.42), (a * 0.72, -48 + abs(a) * 0.34), w=7) for a in (-120, -80, -40, 0, 40, 80, 120)]
+    return affinity.translate(affinity.scale(base.difference(unary_union(pleats)), k, k, origin=(0, 0)), x, y), affinity.translate(affinity.scale(base, k, k, origin=(0, 0)), x, y)
+
+
+d1, h1 = dumpling(300, 360, 1.05)
+d2, h2 = dumpling(500, 230, 0.95)
+D['dumpling'] = {'viewBox': [94, 124, 594, 344], 'back': path(d2.difference(h1.buffer(GAP))), 'parts': {'dumpling': {'d': path(d1), 'at': [300, 360]}}}
+pod = lambda: limb([(110, 320), (220, 260), (340, 240), (470, 260), (590, 310), (680, 300)], [10, 84, 96, 96, 70, 8])
+beans = unary_union([ell(x, y, 38, 34) for x, y in [(236, 262), (350, 246), (466, 266)]])
+p1 = pod()
+D['edamame'] = {'viewBox': [90, 170, 610, 340], 'back': path(unary_union([p1.difference(beans.buffer(GAP)), affinity.translate(affinity.rotate(pod(), -12), 10, 130).difference(p1.buffer(GAP))])), 'parts': {'bean': {'d': path(beans), 'at': [350, 246]}}}
+fronds = []
+for x, h, lean in [(230, 300, -40), (330, 410, 20), (440, 460, -24), (550, 380, 36), (640, 260, 10)]:
+    fronds.append(limb([(x, 520), (x + lean, 520 - h * 0.3), (x - lean, 520 - h * 0.62), (x + lean * 1.2, 520 - h)], [26, 62, 58, 8]))
+sea = None
+for f in fronds:
+    sea = f if sea is None else sea.difference(f.buffer(GAP)).union(f)
+D['seaweed'] = {'viewBox': [150, 40, 560, 500], 'back': path(ell(435, 520, 270, 14)), 'parts': {'leaf': {'d': path(sea.difference(ell(435, 520, 270, 14).buffer(GAP / 2)).intersection(Polygon([(0, 0), (900, 0), (900, 520), (0, 520)]))), 'at': [440, 300]}}}
+cap = shape((150, 300), (190, 190), (300, 110), (420, 96), (540, 130), (630, 220), (650, 306), (540, 330), (400, 336), (250, 330))
+star = unary_union([line((330, 190), (450, 230), w=14, smooth=False), line((420, 170), (360, 254), w=14, smooth=False), line((500, 200), (560, 260), w=12, smooth=False)])
+D['mushroom'] = {'viewBox': [140, 86, 520, 460], 'back': path(shape((330, 350, 1), (470, 350, 1), (458, 440), (480, 520), (400, 540), (320, 520), (342, 440))), 'parts': {'cap': {'d': path(cap.difference(star)), 'at': [400, 280]}}}
+
 # ---------------------------------------------------------------- anything else
 front = Polygon([(110, 230), (420, 300), (420, 560), (110, 480)])
 side = Polygon([(430, 300), (700, 226), (700, 474), (430, 560)])

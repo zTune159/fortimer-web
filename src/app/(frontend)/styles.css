@@ -18,6 +18,11 @@
 .tone-chilled { --ground: #92cbc5; --soft: #6fb2ad; --strong: #0b3e4b; --on: #052129 }
 .tone-seafood { --ground: #162a5e; --soft: #2f4888; --strong: #ff8a66; --on: #fff }
 .tone-sushi { --ground: #1c3a2e; --soft: #35604d; --strong: #ff8240; --on: #fff }
+.tone-poultry { --ground: #e2a86d; --soft: #c98b4e; --strong: #40200c; --on: #2c1507 }
+.tone-game { --ground: #5a2b26; --soft: #7d463e; --strong: #f5b488; --on: #fff }
+.tone-roe { --ground: #ffb87a; --soft: #f29c55; --strong: #8a1c09; --on: #451005 }
+.tone-sauces { --ground: #cdd171; --soft: #b0b44f; --strong: #3a3f10; --on: #232609 }
+.tone-noodles { --ground: #f5e08e; --soft: #e2c763; --strong: #6b3a0b; --on: #3a1f05 }
 .tone-other { --ground: #dcd7d8; --soft: #bdb5b7; --strong: #1d1416; --on: #1d1416 }
 
 /* Base */
@@ -67,6 +72,7 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .cut-drawing { display: block; width: 100%; height: 100%; overflow: visible }
 .d-back, .d-rest, .d-part { fill: var(--soft) }
 .d-part.on { fill: var(--strong) }
+.entire .d-back, .entire .d-rest { fill: var(--strong) }
 .d-marks { fill: var(--ground) }
 
 /* Header */
@@ -113,13 +119,13 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .chart-list button[aria-pressed='true'] { font-weight: 800 }
 .chart-pick { display: flex; gap: 14px; padding-bottom: 8px }
 .chart-tabs { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(118px, 1fr); margin: 14px calc(var(--pad) * -1) 0; overflow-x: auto; scrollbar-width: none }
-.chart-tabs button { flex-direction: column; justify-content: flex-end; gap: 8px; height: 106px; padding: 14px 10px 12px; border-radius: 0; background: var(--ground); color: var(--on); font-size: 16px }
+.chart-tabs button { flex-direction: column; gap: 8px; height: 130px; padding: 14px 10px 10px; border-radius: 0; background: var(--ground); color: var(--on); font-size: 16px }
 .chart-tabs button:focus-visible { outline-offset: -5px }
-.chart-tabs .cut-drawing { height: 44px; max-width: 92px }
+.chart-tabs .cut-drawing { flex: none; height: 44px; max-width: 92px }
 .chart-tabs .d-back, .chart-tabs .d-rest { fill: var(--strong) }
 .chart-tabs button[aria-pressed='true'] { background: var(--paper); color: var(--ink) }
 .chart-tabs button[aria-pressed='true'] .d-marks { fill: var(--paper) }
-.chart-tabs .tone-seafood[aria-pressed='true'], .chart-tabs .tone-sushi[aria-pressed='true'] { --strong: #c8431c }
+.chart-tabs :is(.tone-seafood, .tone-sushi, .tone-game)[aria-pressed='true'] { --strong: #c8431c }
 
 /* Home: the rest */
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 30px; margin-bottom: clamp(24px, 3vw, 44px) }
@@ -137,11 +143,7 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .range h2 { margin-bottom: clamp(20px, 2.6vw, 40px) }
 .range { padding-block: 0 }
 .range-blocks { display: grid; grid-template-columns: repeat(12, 1fr); margin-inline: calc(var(--pad) * -1) }
-.range-blocks a { position: relative; grid-column: span 4; display: flex; flex-wrap: wrap; justify-content: space-between; align-content: start; gap: 4px 16px; height: clamp(250px, 27vw, 430px); padding: clamp(16px, 2vw, 30px); overflow: hidden; background: var(--ground); color: var(--on); text-decoration: none }
-.range-blocks a:nth-child(8n + 1), .range-blocks a:nth-child(8n + 5) { grid-column: span 5 }
-.range-blocks a:nth-child(8n + 3), .range-blocks a:nth-child(8n + 4) { grid-column: span 3 }
-.range-blocks a:nth-child(8n + 7) { grid-column: span 7 }
-.range-blocks a:nth-child(8n) { grid-column: span 5 }
+.range-blocks a { position: relative; grid-column: span var(--span); display: flex; flex-wrap: wrap; justify-content: space-between; align-content: start; gap: 4px 16px; height: clamp(250px, 27vw, 430px); padding: clamp(16px, 2vw, 30px); overflow: hidden; background: var(--ground); color: var(--on); text-decoration: none }
 .range-blocks strong { font: 800 clamp(32px, 3.6vw, 58px)/.9 var(--head) }
 .range-blocks span { padding-top: .3em }
 .range-blocks .cut-drawing { position: absolute; left: 6%; bottom: 7%; width: 88%; height: 62% }
@@ -178,7 +180,7 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .photo:has(img) .badge { padding: 2px 8px; background: var(--paper); color: var(--ink) }
 .fav-form { position: absolute; z-index: 2; top: 0; right: 0 }
 button.fav { width: 48px; height: 48px; padding: 0; background: none; color: var(--on, var(--ink)); box-shadow: none }
-.card-art:has(.tone-seafood, .tone-sushi) .fav { color: #fff }
+.card-art:has(.tone-seafood, .tone-sushi, .tone-game) .fav { color: #fff }
 .card-art:has(img) .fav { background: var(--paper); color: var(--ink) }
 .fav:hover .icon { transform: scale(1.15) }
 .fav.on path { fill: currentColor }
@@ -208,14 +210,15 @@ button.fav { width: 48px; height: 48px; padding: 0; background: none; color: var
 
 /* Catalogue */
 .category-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); overflow-x: auto; scrollbar-width: none }
-.category-rail a { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 112px; padding: 14px 8px 12px; background: var(--ground); color: var(--on); font-size: 16px; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none; white-space: nowrap }
+.category-rail a { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; height: 132px; padding: 14px 8px 10px; background: var(--ground); color: var(--on); font-size: 16px; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none }
+.category-rail a, .chart-tabs button { justify-content: flex-start; white-space: normal; line-height: 1.1 }
 .category-rail a:hover { text-decoration: underline }
 .category-rail a:focus-visible { outline-offset: -5px }
-.category-rail .cut-drawing { height: 48px; max-width: 96px }
+.category-rail .cut-drawing { flex: none; height: 48px; max-width: 96px }
 .category-rail .d-back, .category-rail .d-rest { fill: var(--strong) }
 .category-rail a[aria-current] { background: var(--paper); color: var(--ink) }
 .category-rail a[aria-current] .d-marks { fill: var(--paper) }
-.category-rail .tone-seafood[aria-current], .category-rail .tone-sushi[aria-current] { --strong: #c8431c }
+.category-rail :is(.tone-seafood, .tone-sushi, .tone-game)[aria-current] { --strong: #c8431c }
 .catalogue { padding-top: clamp(28px, 3.4vw, 54px) }
 .catalogue-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 460px); align-items: end; gap: 18px 4vw }
 .page-title small { font: 500 .3em/1 var(--body); vertical-align: .2em; color: var(--quiet) }
@@ -226,7 +229,7 @@ button.fav { width: 48px; height: 48px; padding: 0; background: none; color: var
 .filters a:hover { text-decoration: underline }
 .filters a[aria-current], .pages a[aria-current] { font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em }
 .catalogue .notice { margin-bottom: 26px }
-.pages { display: flex; gap: 8px; margin-top: 44px }
+.pages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 44px }
 .pages a { min-width: 44px; justify-content: center }
 
 /* Product page */
@@ -341,9 +344,10 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-words h1 { grid-row: auto; font-size: clamp(50px, 17vw, 84px) }
   .chart-art { order: 2; margin: 10px -6px 0 }
   .chart-scroll { min-height: 0; height: 64vw }
-  .chart-labels text { font-size: 38px }
+  .chart-labels text { font-size: 34px }
+  .chart-labels [data-label='shank'], .chart-labels [data-label='tenderloin'] { display: none }
   .chart-tabs { order: 3; grid-auto-columns: 112px; margin-top: 18px }
-  .chart-tabs button { height: 92px }
+  .chart-tabs button { height: 124px }
   .chart-list { order: 4; align-self: stretch; margin: 0 calc(var(--pad) * -1); padding: 24px var(--pad) 28px; gap: 6px }
 
   .how, .about, .questions, .join, .product-page, .login, .catalogue-head { grid-template-columns: minmax(0, 1fr) }
@@ -376,7 +380,7 @@ td input[type='number'] { width: 92px; text-align: center }
   .mini-list { grid-template-columns: 1fr 1fr; gap: 20px 12px }
   .category-rail { grid-auto-columns: 104px }
   .category-rail a[aria-current] { order: -1 }
-  .category-rail a { height: 92px }
+  .category-rail a { height: 118px }
   .category-rail .cut-drawing { height: 38px }
 
   .product-page > .photo { min-height: 0; aspect-ratio: 5 / 4 }
