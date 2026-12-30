@@ -66,6 +66,8 @@ export function CutChart({
           ease: 'power3.out',
           stagger: 0.02,
         })
+        // The names wait until the cuts are in place, or they sit half off them.
+        gsap.from('.chart-labels', { autoAlpha: 0, delay: 0.7, duration: 0.25 })
         gsap.to('.chart-art .chart-scroll', {
           yPercent: 8,
           ease: 'none',
