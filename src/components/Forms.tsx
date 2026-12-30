@@ -22,7 +22,7 @@ export function ApplyForm() {
           <input name="company" required autoComplete="organization" />
         </label>
         <label>
-          Registry code
+          Company registration number
           <input name="regCode" />
         </label>
         <label>
@@ -43,7 +43,7 @@ export function ApplyForm() {
         </label>
       </div>
       <label>
-        What products are you interested in?
+        Which products are you interested in?
         <textarea name="message" rows={4} />
       </label>
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden />

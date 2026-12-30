@@ -109,7 +109,8 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .chart-art .d-part.on { cursor: pointer }
 .chart-art .d-part.on:hover { fill: var(--on) }
 .chart-labels { pointer-events: none; overflow: visible }
-.chart-labels text { font: 700 27px var(--head); fill: var(--ground); text-anchor: middle }
+.chart-labels text { font: 700 27px var(--head); fill: var(--on); text-anchor: middle; transition: fill .2s }
+.chart-labels text.on { fill: var(--ground) }
 .chart-labels text::first-letter { text-transform: uppercase }
 .chart-list { align-self: center; display: grid; gap: 14px; justify-items: start }
 .chart-list h2 { font-size: 44px }
@@ -345,7 +346,7 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-art { order: 2; margin: 10px -6px 0 }
   .chart-scroll { min-height: 0; height: 64vw }
   .chart-labels text { font-size: 34px }
-  .chart-labels [data-label='shank'], .chart-labels [data-label='tenderloin'] { display: none }
+  .chart-labels:not(.picked) :is([data-label='shank'], [data-label='tenderloin']), .picked :is([data-label='shank'], [data-label='tenderloin']):not(.on) { display: none }
   .chart-tabs { order: 3; grid-auto-columns: 112px; margin-top: 18px }
   .chart-tabs button { height: 124px }
   .chart-list { order: 4; align-self: stretch; margin: 0 calc(var(--pad) * -1); padding: 24px var(--pad) 28px; gap: 6px }
