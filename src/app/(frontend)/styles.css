@@ -130,10 +130,11 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .chart-sizes button { padding: 6px 2px }
 .chart-sizes .cut-drawing { flex: none; width: calc(clamp(84px, 9vw, 140px) * var(--k)); height: auto }
 .chart-sizes p { flex-basis: 100%; margin-top: 8px; font-size: 16px }
-.chart-shelf { align-items: flex-end; justify-content: space-between; gap: clamp(4px, 1vw, 18px) }
-.chart-shelf button { flex: var(--w) 1 0; align-self: stretch; padding: 0 }
+.chart-shelf { align-items: flex-end }
+.chart-shelf button { flex: var(--w) 1 0; align-self: stretch; padding: 0 clamp(12px, 1.1vw, 20px) }
 .chart-shelf .cut-drawing { flex: none; height: auto; aspect-ratio: var(--w) / var(--h); overflow: hidden }
-.chart-shelf span { display: flex; align-items: flex-start; justify-content: center; height: 3.3em; padding-top: 10px; border-top: 5px solid var(--on); width: calc(100% + clamp(4px, 1vw, 18px) + 2px) }
+.chart-shelf span { position: relative; text-wrap: balance; height: 3.4em; padding-top: 15px; width: 100% }
+.chart-shelf span::before { content: ''; position: absolute; inset: 0 calc(clamp(12px, 1.1vw, 20px) * -1 - 1px) auto; border-top: 5px solid var(--on) }
 .chart-list { align-self: center; display: grid; gap: 14px; justify-items: start }
 .chart-list h2 { font-size: 44px }
 .chart-list ul { width: 100% }
@@ -353,11 +354,11 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-words { grid-template-columns: minmax(0, 1fr) 260px }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1200px) {
   .chart-shelf { flex-wrap: wrap; justify-content: center; gap: 14px 0 }
-  .chart-shelf button { flex: 0 0 20% }
+  .chart-shelf button { flex: 0 0 20%; padding: 0 12px }
   .chart-shelf .cut-drawing { width: auto; height: calc(var(--h) * .24px); max-width: 88% }
-  .chart-shelf span { width: 100% }
+  .chart-shelf span::before { inset-inline: -13px }
 }
 
 @media (max-width: 760px) {

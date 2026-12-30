@@ -141,7 +141,7 @@ export function CutChart({
                 style={{ '--w': DRAWINGS[k].viewBox[2], '--h': DRAWINGS[k].viewBox[3] } as React.CSSProperties}
               >
                 <CutDrawing drawing={k} parts={kind && k !== kind ? [] : undefined} entire={k === kind} />
-                <span>{kindName(k, category.tone)}</span>
+                <span>{kindName(k, category.tone).replace('& ', '&\u00a0')}</span>
               </button>
             ))}
           </div>
