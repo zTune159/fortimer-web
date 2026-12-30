@@ -8,8 +8,8 @@ export type Drawing = {
   parts: Record<string, LabelAt>
   /** Where to write "whole", on drawings of animals that are also sold whole. */
   whole?: LabelAt
-  /** Legs too narrow for a name: where along the drawing to write it below. */
-  below?: Record<string, number[]>
+  /** Where to write the name of a cut that is on the legs, once for each leg. */
+  legs?: Record<string, LabelAt[]>
 }
 export type DrawingKey = keyof typeof cuts.drawings
 
@@ -148,7 +148,7 @@ const CUT_NAMES: Partial<Record<DrawingKey, Record<string, string>>> = {
 }
 
 export type Piece = { parts: string[]; entire: boolean }
-export type ChartLabel = Piece & { text: string; at: LabelAt; below?: number[] }
+export type ChartLabel = Piece & { text: string; at: LabelAt; legs?: LabelAt[] }
 
 /** The names to write on a drawing: the cuts and forms that the given products come in. */
 export function chartLabels(drawing: DrawingKey, products: Piece[]): ChartLabel[] {
@@ -161,7 +161,7 @@ export function chartLabels(drawing: DrawingKey, products: Piece[]): ChartLabel[
     labels.push({
       text: CUT_NAMES[drawing]?.[part] ?? part,
       at: d.parts[part],
-      below: d.below?.[part],
+      legs: d.legs?.[part],
       parts: [part],
       entire: false,
     })

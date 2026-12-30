@@ -107,7 +107,7 @@ export function CutChart({
           stagger: 0.02,
         })
         // The names wait until the cuts are in place, or they sit half off them.
-        if (labels.length) gsap.from('.chart-labels, .chart-below', { autoAlpha: 0, delay: 0.7, duration: 0.25 })
+        if (labels.length) gsap.from('.chart-labels', { autoAlpha: 0, delay: 0.7, duration: 0.25 })
       })
     },
     { scope: root, dependencies: [shelf ? 'shelf' : drawing, active], revertOnUpdate: true },
@@ -177,48 +177,25 @@ export function CutChart({
                 style={{ '--t': labelScale } as React.CSSProperties}
                 aria-hidden
               >
-                {labels
-                  .filter((l) => !(standing && l.below))
-                  .map((l) => {
-                    // "Whole" is on the head, which is only coloured when the whole animal is.
-                    const light = l.entire ? !!product?.entire : l.parts.some((n) => parts.includes(n))
-                    return (
-                      <text
-                        key={l.text}
-                        data-label={l.text}
-                        className={`${light ? 'on' : ''} ${isCurrent(l) ? 'current' : ''}`}
-                        x={l.at[0]}
-                        y={l.at[1]}
-                        dy="0.35em"
-                        onClick={(e) => (e.stopPropagation(), pickLabel(l))}
-                      >
-                        {capital(l.text)}
-                      </text>
-                    )
-                  })}
+                {labels.flatMap((l) => {
+                  // "Whole" is on the head, which is only coloured when the whole animal is.
+                  const light = l.entire ? !!product?.entire : l.parts.some((n) => parts.includes(n))
+                  return (l.legs ?? [l.at]).map(([x, y]) => (
+                    <text
+                      key={`${l.text} ${x}`}
+                      data-label={l.text}
+                      className={`${light ? 'on' : ''} ${isCurrent(l) ? 'current' : ''} ${l.legs ? 'leg' : ''}`}
+                      x={x}
+                      y={y}
+                      dy="0.35em"
+                      onClick={(e) => (e.stopPropagation(), pickLabel(l))}
+                    >
+                      {capital(l.text)}
+                    </text>
+                  ))
+                })}
               </svg>
             )}
-            {standing &&
-              labels.flatMap((l) =>
-                (l.below ?? []).map((x) => (
-                  <span
-                    key={`${l.text} ${x}`}
-                    data-label={l.text}
-                    className={`chart-below ${isCurrent(l) ? 'current' : ''}`}
-                    style={
-                      {
-                        '--x': x - d.viewBox[0] - d.viewBox[2] / 2,
-                        '--w': d.viewBox[2],
-                        '--h': d.viewBox[3],
-                      } as React.CSSProperties
-                    }
-                    aria-hidden
-                    onClick={(e) => (e.stopPropagation(), pickLabel(l))}
-                  >
-                    {capital(l.text)}
-                  </span>
-                )),
-              )}
           </div>
         )}
 
