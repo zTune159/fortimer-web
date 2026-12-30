@@ -577,11 +577,68 @@ D['eel'] = drawing(eel, [line((186, 150), (204, 220), (176, 280))], {'body': [(3
 D['ikura'] = roe(36, 9)
 
 # ---------------------------------------------------------------- store cupboard
+def rect(x0, y0, x1, y1, r=8):
+    return Polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)]).buffer(-r).buffer(r)
+
+
+def pack(silhouette, label, mark=None, cap=None, holes=None):
+    """Something on the shelf: the label is the part, and a small picture on it says what is inside."""
+    body = silhouette if holes is None else silhouette.difference(holes)
+    body = body.difference(label.buffer(GAP))
+    if cap is not None:
+        body = body.difference(cap.buffer(GAP)).union(cap)
+    label = label.intersection(silhouette)
+    x0, y0, x1, y1 = unary_union([body, label]).bounds
+    out = {
+        'viewBox': [round(x0 - 6), round(y0 - 6), round(x1 - x0 + 12), round(y1 - y0 + 12)],
+        'back': path(body),
+        'parts': {'label': {'d': path(label), 'at': [round(c) for c in label.centroid.coords[0]]}},
+    }
+    if mark is not None:
+        out['marks'] = path(mark)
+    return out
+
+
+drop = lambda x, y, k: shape(*[(x + a * k, y + b * k, *c) for a, b, *c in [(0, -50, 1), (24, -8), (30, 18), (18, 40), (0, 46), (-18, 40), (-30, 18), (-24, -8)]])
+fishmark = lambda x, y, k: shape(*[(x + a * k, y + b * k, *c) for a, b, *c in [(-60, 0), (-30, -20), (10, -20), (40, -5), (64, -24, 1), (58, 0), (64, 24, 1), (40, 5), (10, 20), (-30, 20)]]).difference(ell(x - 38 * k, y - 5 * k, 4 * k, 4 * k))
+
 bottle = shape((330, 60, 1), (430, 60, 1), (430, 180, 1), (450, 230), (500, 280), (510, 340), (510, 620, 1), (250, 620, 1), (250, 340), (260, 280), (310, 230), (330, 180, 1))
-D['bottle'] = {'viewBox': [130, 24, 500, 602], 'back': path(unary_union([Polygon([(322, 30), (438, 30), (438, 92), (322, 92)]), bottle.difference(Polygon([(230, 370), (530, 370), (530, 560), (230, 560)]).buffer(GAP)).difference(Polygon([(300, 92), (460, 92), (460, 100), (300, 100)]))])),
-               'parts': {'label': {'d': path(Polygon([(250, 370), (510, 370), (510, 560), (250, 560)])), 'at': [380, 465]}}}
+D['bottle'] = pack(bottle, Polygon([(250, 370), (510, 370), (510, 560), (250, 560)]), cap=rect(322, 30, 438, 92, 4))
+# Soy: the table bottle with a waist and a wide foot.
+soy = shape((352, 120, 1), (408, 120, 1), (414, 176), (452, 226), (468, 290), (452, 350), (462, 430), (492, 520), (496, 600, 1), (484, 620, 1), (276, 620, 1), (264, 600, 1), (268, 520), (298, 430), (308, 350), (292, 290), (308, 226), (346, 176))
+D['soy'] = pack(soy, shape((240, 430, 1), (520, 430, 1), (520, 566, 1), (240, 566, 1)), cap=rect(338, 60, 422, 126, 10).union(ell(330, 78, 18, 9, 20)),
+                mark=unary_union([ell(356, 500, 26, 20, 35), ell(408, 500, 26, 20, 35)]).difference(unary_union([line((346, 508), (366, 492), w=5), line((398, 508), (418, 492), w=5)])))
+# Chilli: a squeeze bottle with a pointed nozzle.
+chilli = shape((300, 236, 1), (460, 236, 1), (486, 270), (490, 320), (490, 600, 1), (474, 620, 1), (286, 620, 1), (270, 600, 1), (270, 320), (274, 270))
+D['chilli'] = pack(chilli, rect(262, 330, 498, 548, 2), cap=shape((370, 70, 1), (390, 70, 1), (406, 160), (440, 184, 1), (452, 228, 1), (308, 228, 1), (320, 184, 1), (354, 160)),
+                   mark=limb([(346, 390), (352, 440), (386, 480), (426, 492)], [30, 34, 22, 4]).union(limb([(346, 384), (350, 368), (366, 358)], [16, 8, 7])))
+# Mayonnaise: the soft bottle with narrow shoulders.
+mayo = shape((352, 190, 1), (408, 190, 1), (424, 240), (484, 300), (512, 390), (504, 500), (486, 596, 1), (468, 620, 1), (292, 620, 1), (274, 596, 1), (256, 500), (248, 390), (276, 300), (336, 240))
+D['mayo'] = pack(mayo, ell(380, 440, 104, 92), cap=rect(340, 128, 420, 196, 8),
+                 mark=shape((380, 384), (412, 420), (418, 460), (400, 488), (380, 494), (360, 488), (342, 460), (348, 420)))
+# Oil: a jug with a handle.
+jug = shape((330, 150, 1), (420, 150, 1), (424, 190), (520, 250), (556, 320), (560, 420), (560, 600, 1), (544, 620, 1), (226, 620, 1), (210, 600, 1), (210, 330), (234, 260), (322, 196))
+D['oil'] = pack(jug, rect(200, 420, 570, 570, 2), cap=rect(322, 92, 428, 152, 8), holes=shape((456, 268), (510, 304), (520, 380), (478, 384), (462, 330)), mark=drop(385, 496, 1))
+# Vinegar: tall, with a long neck.
+tall = shape((356, 90, 1), (404, 90, 1), (408, 210), (424, 270), (462, 320), (470, 380), (470, 604, 1), (456, 620, 1), (304, 620, 1), (290, 604, 1), (290, 380), (298, 320), (336, 270), (352, 210))
+D['vinegar'] = pack(tall, rect(280, 390, 480, 570, 2), cap=rect(346, 30, 414, 96, 6),
+                    mark=unary_union([ell(380 + 30 * math.sin(math.radians(a)), 482 - 30 * math.cos(math.radians(a)), 9, 22, a) for a in (-70, -20, 30, 80)] + [limb([(380, 540), (380, 500)], [6, 6])]))
+# Dressing: a round flask.
+flask = shape((346, 200, 1), (414, 200, 1), (420, 260), (478, 322), (520, 410), (520, 520), (478, 612, 1), (462, 620, 1), (298, 620, 1), (282, 612, 1), (240, 520), (240, 410), (282, 322), (340, 260))
+random.seed(6)
+D['dressing'] = pack(flask, ell(380, 474, 100, 88), cap=rect(330, 134, 430, 204, 8),
+                     mark=unary_union([ell(x, y, 8, 15, random.uniform(0, 180)) for x, y in [(340, 440), (384, 424), (424, 452), (328, 492), (372, 480), (416, 504), (362, 526)]]))
+# Cooking sauces: a square bottle with a wide cap.
+square = shape((310, 220, 1), (450, 220, 1), (462, 250), (520, 290), (526, 330), (526, 600, 1), (512, 620, 1), (248, 620, 1), (234, 600, 1), (234, 330), (240, 290), (298, 250))
+D['sauce'] = pack(square, rect(224, 350, 536, 556, 2), cap=rect(298, 142, 462, 214, 8),
+                  mark=unary_union([limb([(x, 500), (x - 14, 474), (x + 14, 440), (x, 404)], [5, 13, 13, 4]) for x in (330, 380, 430)]))
+# Miso: a tub.
+tub = shape((222, 440, 1), (538, 440, 1), (512, 606, 1), (496, 620, 1), (264, 620, 1), (248, 606, 1))
+D['miso'] = pack(tub, shape((222, 474, 1), (538, 474, 1), (520, 580, 1), (240, 580, 1)), cap=rect(208, 392, 552, 440, 10),
+                 mark=shape((334, 512, 1), (426, 512, 1), (414, 540), (394, 552), (366, 552), (346, 540)))
 tin = ell(400, 210, 230, 62)
-D['tin'] = {'viewBox': [160, 140, 480, 330], 'back': path(unary_union([Polygon([(170, 224), (630, 224), (630, 400), (170, 400)]), ell(400, 400, 230, 62)]).difference(tin.buffer(GAP))),
+can = unary_union([Polygon([(170, 224), (630, 224), (630, 400), (170, 400)]), ell(400, 400, 230, 62)]).difference(tin.buffer(GAP))
+D['tin'] = {'viewBox': [160, 140, 480, 330], 'back': path(can.difference(fishmark(400, 366, 1.7))),
             'parts': {'lid': {'d': path(tin.difference(ell(400, 210, 200, 48).boundary.buffer(3))), 'at': [400, 210]}}, 'marks': path(ell(480, 206, 38, 16).difference(ell(480, 206, 24, 8)))}
 loops = []
 for i, (x, w) in enumerate([(210, 150), (300, 190), (420, 170), (500, 180), (590, 140), (360, 120), (470, 110)]):
@@ -632,6 +689,29 @@ side = Polygon([(430, 300), (700, 226), (700, 474), (430, 560)])
 lid = Polygon([(114, 220), (390, 150), (696, 216), (425, 290)])
 D['box'] = {'viewBox': [104, 144, 602, 422], 'back': path(side), 'rest': path(front), 'parts': {'box': {'d': path(lid), 'at': [400, 220]}}}
 
+# Where a name goes when the piece is too narrow for it, or not in its middle. 'end' and 'start' put
+# the name beside the piece, joined by a short line to the point given last.
+BESIDE = {
+    'cow': {'shank': (312, 512, 'end', 346)},
+    'pig': {'knuckle': (326, 500, 'end', 358)},
+    'lamb': {'shank': (330, 500, 'end', 364)},
+    'chicken': {'drumstick': (392, 512, 'end', 434)},
+    'deer': {'shank': (334, 540, 'end', 364)},
+}
+MOVED = {'bream': {'body': (400, 372)}, 'lamb': {'shoulder': (386, 368)}, 'chicken': {'back': (650, 330)}}
+# Where "whole" goes: on the head, or beside it.
+WHOLE = {
+    'salmon': (156, 262), 'cod': (156, 268), 'tuna': (160, 272), 'bream': (156, 292), 'zander': (184, 262),
+    'flatfish': (160, 302), 'herring': (166, 272), 'shrimp': (128, 320), 'squid': None, 'crab': None, 'lobster': (390, 300),
+    'chicken': (396, 170, 'start', 300), 'duck': (390, 170, 'start', 304),
+}
+for k, moved in MOVED.items():
+    for n, at in moved.items():
+        D[k]['parts'][n]['at'] = list(at)
+for k, beside in BESIDE.items():
+    for n, at in beside.items():
+        D[k]['parts'][n]['at'] = list(at)
+
 # The shapes go in one cached SVG file; the code only needs names, sizes and label positions.
 root = pathlib.Path(__file__).resolve().parent.parent
 sprite = '<svg xmlns="http://www.w3.org/2000/svg">'
@@ -646,7 +726,8 @@ sprite += '</svg>\n'
 meta = {
     'version': hashlib.sha1(sprite.encode()).hexdigest()[:8],
     'drawings': {
-        k: {'viewBox': d['viewBox'], 'layers': [x for x in ('back', 'rest', 'marks') if d.get(x)], 'parts': {n: p['at'] for n, p in d['parts'].items()}}
+        k: {'viewBox': d['viewBox'], 'layers': [x for x in ('back', 'rest', 'marks') if d.get(x)], 'parts': {n: p['at'] for n, p in d['parts'].items()},
+            **({'whole': WHOLE[k]} if WHOLE.get(k) else {})}
         for k, d in D.items()
     },
 }

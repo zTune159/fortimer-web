@@ -1,7 +1,14 @@
 import cuts from './cuts.json'
 
 /** Names, sizes and label positions of the drawings in public/cuts.svg (see scripts/draw_cuts.py). */
-export type Drawing = { viewBox: number[]; layers: string[]; parts: Record<string, number[]> }
+export type LabelAt = [x: number, y: number, anchor?: 'start' | 'end', lineTo?: number]
+export type Drawing = {
+  viewBox: number[]
+  layers: string[]
+  parts: Record<string, LabelAt>
+  /** Where to write "whole", on drawings of animals that are also sold whole. */
+  whole?: LabelAt
+}
 export type DrawingKey = keyof typeof cuts.drawings
 
 export const DRAWINGS = cuts.drawings as unknown as Record<DrawingKey, Drawing>
@@ -38,7 +45,7 @@ const BY_TONE: Record<string, DrawingKey> = {
   seafood: 'shrimp',
   roe: 'ikura',
   sushi: 'nori',
-  sauces: 'bottle',
+  sauces: 'soy',
   noodles: 'noodles',
 }
 // A mixed shelf, where a product with no drawing of its own should get a plain box.
@@ -53,7 +60,15 @@ const BY_NAME: [RegExp, DrawingKey][] = [
     /ice cream|chopstick|rolling mat|powder|\bmix\b|breadcrumb|panko|sesame seeds|hondashi|dashinomoto|tofu|cheese/,
     'box',
   ],
-  [/sauce|dressing|vinegar|mirin|mayonnaise|\boil\b|\bink\b/, 'bottle'],
+  [/mayonnaise/, 'mayo'],
+  [/dressing|citrus seasoning/, 'dressing'],
+  [/vinegar|mirin/, 'vinegar'],
+  [/\boil\b/, 'oil'],
+  [/chilli sauce|kimchi/, 'chilli'],
+  [/miso|bean and garlic sauce/, 'miso'],
+  [/soy sauce/, 'soy'],
+  [/sauce|soup base/, 'sauce'],
+  [/\bink\b/, 'bottle'],
   [/gyoza|dumpling|samosa/, 'dumpling'],
   [/fries/, 'fries'],
   [/noodle/, 'noodles'],
@@ -124,8 +139,100 @@ const CUTS: { word: RegExp; parts: string[]; every?: boolean }[] = [
 const CUT_NAMES: Partial<Record<DrawingKey, Record<string, string>>> = {
   cow: { round: 'hind leg' },
   pig: { ham: 'leg', knuckle: 'shank' },
+  bream: { body: 'fillet' },
+  shrimp: { tail: 'tails' },
+  crab: { leg: 'legs' },
+  squid: { tube: 'tubes' },
 }
-export const cutName = (drawing: DrawingKey, part: string) => CUT_NAMES[drawing]?.[part] ?? part
+
+export type Piece = { parts: string[]; entire: boolean }
+export type ChartLabel = Piece & { text: string; at: LabelAt }
+
+/** The names to write on a drawing: the cuts and forms that the given products come in. */
+export function chartLabels(drawing: DrawingKey, products: Piece[]): ChartLabel[] {
+  const d = DRAWINGS[drawing]
+  const all = Object.keys(d.parts)
+  const labels: ChartLabel[] = []
+  for (const part of all) {
+    // A whole crab or a pack of octopus says nothing about its parts.
+    if (all.length < 2 || !products.some((p) => p.parts.length === 1 && p.parts[0] === part)) continue
+    labels.push({ text: CUT_NAMES[drawing]?.[part] ?? part, at: d.parts[part], parts: [part], entire: false })
+  }
+  // A fish fillet is the loin and the belly in one piece.
+  const fillet = ['loin', 'belly']
+  if (products.some((p) => p.parts.length === 2 && fillet.every((n) => p.parts.includes(n))) && all.includes('belly'))
+    labels.push({ text: 'fillet', at: d.parts.belly, parts: fillet, entire: false })
+  const tail = drawing === 'shrimp' && products.some((p) => !p.entire)
+  if (tail) labels.push({ text: 'tails', at: d.parts.tail, parts: ['tail'], entire: false })
+  if (d.whole && products.some((p) => p.entire))
+    labels.push({ text: 'whole', at: d.whole, parts: all, entire: true })
+  return labels
+}
+
+// What the drawings are called where a category has more than one of them.
+const KIND_NAMES: Partial<Record<DrawingKey, string>> = {
+  cow: 'Beef',
+  pig: 'Pork',
+  lamb: 'Lamb',
+  chicken: 'Chicken',
+  duck: 'Duck & goose',
+  deer: 'Venison',
+  rabbit: 'Rabbit',
+  salmon: 'Salmon & trout',
+  cod: 'Cod & hake',
+  tuna: 'Tuna',
+  bream: 'Sea bass & bream',
+  zander: 'Pike-perch',
+  flatfish: 'Halibut & sole',
+  herring: 'Herring & sardines',
+  eel: 'Eel',
+  shrimp: 'Shrimp',
+  squid: 'Squid & cuttlefish',
+  octopus: 'Octopus',
+  crab: 'Crab',
+  lobster: 'Lobster & crayfish',
+  scallop: 'Scallops & clams',
+  mussel: 'Mussels',
+  oyster: 'Oysters',
+  tobiko: 'Tobiko & whitefish roe',
+  masago: 'Masago roe',
+  ikura: 'Salmon & trout roe',
+  nori: 'Nori',
+  rice: 'Rice',
+  ginger: 'Ginger',
+  seaweed: 'Seaweed',
+  edamame: 'Edamame',
+  mushroom: 'Mushrooms',
+  noodles: 'Noodles',
+  fries: 'Fries',
+  dumpling: 'Dumplings',
+  soy: 'Soy sauce',
+  sauce: 'Cooking sauces',
+  chilli: 'Chilli & kimchi',
+  mayo: 'Mayonnaise',
+  dressing: 'Dressings',
+  vinegar: 'Vinegar & mirin',
+  oil: 'Oils',
+  miso: 'Miso & bean paste',
+  tin: 'Canned tuna',
+  bottle: 'Squid ink',
+  box: 'Other',
+}
+// One drawing stands for several species, and which ones depends on the category.
+const KINDS_IN: Record<string, Partial<Record<DrawingKey, string>>> = {
+  poultry: { chicken: 'Turkey & guinea fowl' },
+  game: { chicken: 'Game birds', duck: 'Wild duck', pig: 'Wild boar' },
+  frozen: {
+    cod: 'Cod, hake & pollock',
+    tuna: 'Tuna & butterfish',
+    bream: 'Sea bass, bream & tilapia',
+    zander: 'Pike-perch & pike',
+  },
+  chilled: { cod: 'Cod & burbot', herring: 'Sardines' },
+  sushi: { bream: 'Tilapia & sea bass', herring: 'Mackerel', scallop: 'Surf clams' },
+}
+export const kindName = (drawing: DrawingKey, tone: string) =>
+  KINDS_IN[tone]?.[drawing] ?? KIND_NAMES[drawing] ?? drawing
 
 /** The drawing for a product, which parts of it the product is, and whether that is the entire animal. */
 export function productDrawing(
