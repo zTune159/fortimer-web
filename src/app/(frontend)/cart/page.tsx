@@ -55,7 +55,7 @@ export default async function CartPage({
         <p className="notice">
           Added the products from order {reordered} to your cart. Check the quantities and send.
           {Number(skipped) > 0 &&
-            ` ${skipped} product(s) were left out because they are no longer available.`}
+            ` ${skipped === '1' ? '1 product was' : `${skipped} products were`} left out because ${skipped === '1' ? 'it is' : 'they are'} no longer available.`}
         </p>
       )}
       {products.length === 0 ? (

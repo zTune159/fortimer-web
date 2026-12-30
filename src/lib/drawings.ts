@@ -120,6 +120,13 @@ const CUTS: { word: RegExp; parts: string[]; every?: boolean }[] = [
   { word: /fillet/, parts: ['loin', 'belly', 'body'], every: true },
 ]
 
+// Trade names, where they differ from the part's key: the words the product names use.
+const CUT_NAMES: Partial<Record<DrawingKey, Record<string, string>>> = {
+  cow: { round: 'hind leg' },
+  pig: { ham: 'leg', knuckle: 'shank' },
+}
+export const cutName = (drawing: DrawingKey, part: string) => CUT_NAMES[drawing]?.[part] ?? part
+
 /** The drawing for a product, which parts of it the product is, and whether that is the entire animal. */
 export function productDrawing(
   name = '',

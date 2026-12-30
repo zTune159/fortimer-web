@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { CutDrawing } from '@/components/CutDrawing'
-import { DRAWINGS, type DrawingKey } from '@/lib/drawings'
+import { cutName, DRAWINGS, type DrawingKey } from '@/lib/drawings'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -44,9 +44,13 @@ export function CutChart({
   const drawing = product?.drawing ?? category.drawing
   const listed = category.products.filter((p, i) => i < 6 || p.id === picked)
   const onChart = category.products.filter((p) => p.drawing === drawing)
-  const parts = product ? product.parts : [...new Set(onChart.flatMap((p) => p.parts))]
   const d = DRAWINGS[drawing]
   const names = Object.keys(d.parts)
+  // Mince or liver is drawn as the entire animal, so it doesn't mean that we sell each cut.
+  const single = onChart.filter((p) => p.parts.length < names.length)
+  const cuts = single.length ? single : onChart
+  const sold = [...new Set(cuts.flatMap((p) => p.parts))]
+  const parts = product ? product.parts : sold
 
   // The cuts close up into the animal, then come apart again as the page scrolls on.
   useGSAP(
@@ -86,7 +90,7 @@ export function CutChart({
   // Pressing a cut on the drawing picks the product cut from it.
   const pickPart = (e: React.MouseEvent) => {
     const part = (e.target as SVGElement).dataset?.part
-    const hit = part && onChart.find((p) => p.parts.includes(part))
+    const hit = part && cuts.find((p) => p.parts.includes(part))
     if (hit) setPicked(hit.id === picked ? null : hit.id)
   }
 
@@ -106,13 +110,20 @@ export function CutChart({
                 : `${category.name}: the cuts we sell are marked`
             }
           />
-          {!product && names.length > 4 && (
-            <svg viewBox={d.viewBox.join(' ')} className="chart-labels" aria-hidden>
+          {names.length > 4 && (
+            <svg viewBox={d.viewBox.join(' ')} className={`chart-labels ${product ? 'picked' : ''}`} aria-hidden>
               {names
-                .filter((n) => parts.includes(n))
+                .filter((n) => sold.includes(n))
                 .map((n) => (
-                  <text key={n} data-label={n} x={d.parts[n][0]} y={d.parts[n][1]} dy="0.35em">
-                    {n}
+                  <text
+                    key={n}
+                    className={parts.includes(n) ? 'on' : undefined}
+                    data-label={n}
+                    x={d.parts[n][0]}
+                    y={d.parts[n][1]}
+                    dy="0.35em"
+                  >
+                    {cutName(drawing, n)}
                   </text>
                 ))}
             </svg>

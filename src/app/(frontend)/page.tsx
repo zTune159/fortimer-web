@@ -214,7 +214,7 @@ export default async function HomePage() {
       )}
 
       <section className="perks tone-frozen">
-        <h2>Your account remembers your kitchen</h2>
+        <h2>What you get with an account</h2>
         <dl>
           <div>
             <dt>Your own prices</dt>
@@ -230,7 +230,7 @@ export default async function HomePage() {
           </div>
           <div>
             <dt>Back in stock</dt>
-            <dd>Ask for an email when something you need returns.</dd>
+            <dd>Ask for an email when a product you need is back in stock.</dd>
           </div>
           <div>
             <dt>Invoices</dt>
