@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Category, Document } from '@/payload-types'
 import { AddToCart, FavouriteButton, PriceTag, ProductPhoto } from '@/components/ProductCard'
+import { categoryTone } from '@/lib/drawings'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
 import { getClientPrices, getFavourites, getStockAlerts } from '@/lib/pricing'
 
@@ -38,54 +39,78 @@ export default async function ProductPage({ params }: { params: Params }) {
   const category = typeof product.category === 'object' ? (product.category as Category) : null
   const spec = typeof product.specSheet === 'object' ? (product.specSheet as Document | null) : null
 
+  const tone = categoryTone(category?.name)
+  const { docs: related } = category
+    ? await (await getPayloadClient()).find({
+        collection: 'products',
+        where: { category: { equals: category.id }, published: { equals: true }, id: { not_equals: product.id } },
+        limit: 6,
+        depth: 1,
+        sort: 'name',
+      })
+    : { docs: [] }
+
   return (
-    <section>
-      <p className="muted">
-        <Link href="/catalog">Catalogue</Link>
-        {category && (
-          <>
-            {' / '}
-            <Link href={`/catalog?category=${category.slug}`}>{category.name}</Link>
-          </>
-        )}
-      </p>
-      <div className="product-detail">
+    <>
+      <section className={`product-page tone-${tone}`}>
         <ProductPhoto product={product} size="large" />
-        <div className="stack">
-          <span className="muted">Code {product.sku}</span>
-          <h1 style={{ margin: 0 }}>{product.name}</h1>
-          {product.packSize && <div>Pack: {product.packSize}</div>}
-          {product.description && <p style={{ lineHeight: 1.6 }}>{product.description}</p>}
-          <PriceTag
-            product={product}
-            price={prices.get(product.id)}
-            loggedIn={!!customer}
-            favourite={favourite}
-          />
+        <div className="product-facts">
+          <p className="crumbs">
+            <Link href="/catalog">Catalogue</Link>
+            {category && <Link href={`/catalog?category=${category.slug}`}>{category.name}</Link>}
+          </p>
+          <h1>{product.name}</h1>
+          <dl className="facts">
+            {product.packSize && (
+              <div>
+                <dt>Pack</dt>
+                <dd>{product.packSize}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Code</dt>
+              <dd>{product.sku}</dd>
+            </div>
+            <div>
+              <dt>Stock</dt>
+              <dd>{product.available === false ? 'Out of stock' : 'In stock'}</dd>
+            </div>
+          </dl>
+          {product.description && <p>{product.description}</p>}
+          <PriceTag product={product} price={prices.get(product.id)} loggedIn={!!customer} favourite={favourite} />
+          <AddToCart product={product} alertActive={alerts.has(product.id)} back={`/products/${product.slug}`} />
           {!customer && (
-            <p className="notice">
-              <Link href={`/login?next=/products/${product.slug}`}>
-                <u>Log in</u>
-              </Link>{' '}
-              to see your price.
+            <p>
+              <Link href={`/login?next=/products/${product.slug}`}>Log in</Link> to see your price.
             </p>
           )}
-          <div className="actions">
-            <AddToCart
-              product={product}
-              alertActive={alerts.has(product.id)}
-              back={`/products/${product.slug}`}
-            />
+          <div className="actions product-extra">
             <FavouriteButton product={product} isFavourite={!!favourite} back={`/products/${product.slug}`} />
-            <span className="muted">{favourite ? 'In your favourites' : 'Add to favourites'}</span>
+            <span>{favourite ? 'In your favourites' : 'Add to favourites'}</span>
+            {spec?.url && (
+              <a href={spec.url} target="_blank" rel="noreferrer">
+                Specification (PDF)
+              </a>
+            )}
           </div>
-          {spec?.url && (
-            <a className="btn secondary" href={spec.url} target="_blank" rel="noreferrer">
-              Specification ↓
-            </a>
-          )}
         </div>
-      </div>
-    </section>
+      </section>
+      {related.length > 0 && category && (
+        <section>
+          <h2>More {category.name.toLowerCase()}</h2>
+          <ul className="mini-list">
+            {related.map((p) => (
+              <li key={p.id}>
+                <Link href={`/products/${p.slug}`}>
+                  <ProductPhoto product={p} plain />
+                  <strong>{p.name}</strong>
+                  <span className="muted">{p.packSize}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   )
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
+import { Logo, SiteHeader } from '@/components/SiteHeader'
 import { cartCount, readCart } from '@/lib/cart'
 import { getCustomer } from '@/lib/payload'
-import '@designcodeio/threeui/style.css'
+import '@fontsource-variable/sofia-sans'
+import '@fontsource-variable/sofia-sans-extra-condensed'
 import './styles.css'
 
 export const metadata: Metadata = {
@@ -18,45 +20,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
-        <header className="site-header">
-          <Link href="/" className="logo">
-            FORTIMER<small>FOOD FOR PROFESSIONALS</small>
-          </Link>
-          <nav>
-            <Link href="/catalog">Product catalogue</Link>
-            <Link href="/catalog?badge=offer">Offers</Link>
-            <Link href="/#about">About us</Link>
-            <Link href="/#contacts">Contacts</Link>
-          </nav>
-          <div className="header-actions">
-            {customer && (
-              <Link href="/favourites" className="btn secondary" aria-label="Favourites">
-                ♥ Favourites
-              </Link>
-            )}
-            <Link href={customer ? '/account' : '/login'} className="btn secondary">
-              {customer ? `● ${customer.company}` : 'Customer account'}
-            </Link>
-            <Link href="/cart" className="btn" aria-label={`Cart, ${count} products`}>
-              🛒 {count}
-            </Link>
-          </div>
-        </header>
+        <SiteHeader company={customer?.company} count={count} />
         <main>{children}</main>
         <footer id="contacts" className="site-footer">
-          <div>
-            <strong>FORTIMER OÜ</strong>
-            <p>Järve 54, 11314 Tallinn, Estonia</p>
-          </div>
-          <div>
-            <p>
-              <Link href="/#join">Become a customer</Link>
-            </p>
-            <p>
-              <a href="https://www.facebook.com/Fortimer-O%C3%9C-1169425356445048/">Facebook</a>
-            </p>
-          </div>
-          <div className="muted-light">© {new Date().getFullYear()} Fortimer · Food for professionals</div>
+          <Logo />
+          <address>
+            Fortimer OÜ
+            <br />
+            Järve 54, 11314 Tallinn, Estonia
+          </address>
+          <nav aria-label="Footer">
+            <Link href="/catalog">Catalogue</Link>
+            <Link href="/#join">Become a customer</Link>
+            <Link href={customer ? '/account' : '/login'}>{customer ? 'My account' : 'Log in'}</Link>
+            <a href="https://www.facebook.com/Fortimer-O%C3%9C-1169425356445048/">Facebook</a>
+          </nav>
+          <small>© {new Date().getFullYear()} Fortimer OÜ</small>
         </footer>
       </body>
     </html>

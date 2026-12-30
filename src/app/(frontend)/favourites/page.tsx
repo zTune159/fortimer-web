@@ -32,14 +32,14 @@ export default async function FavouritesPage() {
   return (
     <section>
       <h1 className="page-title">My favourites</h1>
-      <p className="muted" style={{ marginTop: -12, marginBottom: 24 }}>
+      <p className="page-intro">
         Your sales manager sees your favourites and may send you a special offer on them.
       </p>
       {products.length === 0 ? (
         <p className="empty">
-          No favourites yet. Tap ♡ on any product in the{' '}
+          No favourites yet. Tap the heart on any product in the{' '}
           <Link href="/catalog">
-            <u>catalogue</u>
+            catalogue
           </Link>{' '}
           to save it here.
         </p>

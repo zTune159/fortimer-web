@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { PrintButton } from '@/components/PrintButton'
+import { Logo } from '@/components/SiteHeader'
 import { getCustomer } from '@/lib/payload'
 import { formatMoney } from '@/lib/pricing'
 import { STATE_LABEL, summarise } from '@/lib/invoices'
@@ -27,18 +28,18 @@ export default async function StatementPage({
   return (
     <section className="stack statement">
       <div className="no-print actions">
-        <Link href="/invoices" className="btn secondary">← Invoices</Link>
+        <Link href="/invoices" className="btn secondary">Back to invoices</Link>
         <PrintButton />
         <a className="btn secondary" href={csv}>Download CSV</a>
       </div>
       <div className="panel">
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20 }}>
+        <div className="statement-head">
           <div>
-            <div className="logo">FORTIMER<small>FOOD FOR PROFESSIONALS</small></div>
+            <Logo />
             <p className="muted">Fortimer OÜ · Järve 54, 11314 Tallinn, Estonia</p>
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <h1 style={{ margin: 0 }}>Account statement</h1>
+          <div className="statement-title">
+            <h1>Account statement</h1>
             <p>
               {fmtDate(period.from)} – {fmtDate(period.to)}
               <br />
@@ -51,8 +52,8 @@ export default async function StatementPage({
           {customer.regCode && <> · Reg. code {customer.regCode}</>}
           {customer.vatNumber && <> · VAT {customer.vatNumber}</>}
         </p>
-        <div className="table-wrap">
-          <table>
+        <div>
+          <table className="rtable statement-table">
             <thead>
               <tr>
                 <th>Date</th>
@@ -72,21 +73,21 @@ export default async function StatementPage({
               )}
               {[...rows].reverse().map((r) => (
                 <tr key={r.id}>
-                  <td>{fmtDate(r.invoiceDate)}</td>
-                  <td>
+                  <td data-label="Date">{fmtDate(r.invoiceDate)}</td>
+                  <td className="cell-main">
                     {r.type === 'credit' ? 'Credit note' : 'Invoice'} {r.invoiceNumber}
                   </td>
-                  <td>{fmtDate(r.dueDate)}</td>
-                  <td className="num">{formatMoney(r.signed)}</td>
-                  <td className="num">{formatMoney((r.type === 'credit' ? -1 : 1) * (r.paidAmount ?? 0))}</td>
-                  <td className="num">{formatMoney(r.outstanding)}</td>
-                  <td>{STATE_LABEL[r.state]}</td>
+                  <td data-label="Due">{fmtDate(r.dueDate)}</td>
+                  <td className="num" data-label="Amount">{formatMoney(r.signed)}</td>
+                  <td className="num" data-label="Paid">{formatMoney((r.type === 'credit' ? -1 : 1) * (r.paidAmount ?? 0) || 0)}</td>
+                  <td className="num" data-label="Outstanding">{formatMoney(r.outstanding)}</td>
+                  <td data-label="Status">{STATE_LABEL[r.state]}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="stack" style={{ marginTop: 20, maxWidth: 420, marginLeft: 'auto', gap: 6 }}>
+        <div className="statement-totals">
           <Row label="Invoiced in period" value={formatMoney(totalInvoiced)} />
           <Row label="Outstanding from this period" value={formatMoney(periodOutstanding)} />
           <Row label="Total balance due today" value={formatMoney(balance)} bold />

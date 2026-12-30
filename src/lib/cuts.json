@@ -1,0 +1,471 @@
+{
+ "version": "9c0e4323",
+ "drawings": {
+  "cow": {
+   "viewBox": [
+    42,
+    54,
+    910,
+    564
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "neck": [
+     272,
+     217
+    ],
+    "chuck": [
+     384,
+     208
+    ],
+    "brisket": [
+     356,
+     372
+    ],
+    "shank": [
+     368,
+     513
+    ],
+    "ribeye": [
+     520,
+     212
+    ],
+    "striploin": [
+     653,
+     169
+    ],
+    "tenderloin": [
+     659,
+     271
+    ],
+    "rump": [
+     813,
+     176
+    ],
+    "round": [
+     821,
+     298
+    ],
+    "plate": [
+     520,
+     368
+    ],
+    "flank": [
+     673,
+     372
+    ]
+   }
+  },
+  "pig": {
+   "viewBox": [
+    55,
+    97,
+    894,
+    471
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "neck": [
+     357,
+     184
+    ],
+    "shoulder": [
+     360,
+     338
+    ],
+    "loin": [
+     556,
+     184
+    ],
+    "tenderloin": [
+     627,
+     230
+    ],
+    "belly": [
+     571,
+     358
+    ],
+    "ham": [
+     783,
+     279
+    ],
+    "knuckle": [
+     799,
+     496
+    ]
+   }
+  },
+  "lamb": {
+   "viewBox": [
+    135,
+    102,
+    729,
+    446
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "neck": [
+     346,
+     226
+    ],
+    "shoulder": [
+     425,
+     266
+    ],
+    "rack": [
+     529,
+     210
+    ],
+    "loin": [
+     636,
+     211
+    ],
+    "breast": [
+     579,
+     357
+    ],
+    "leg": [
+     760,
+     271
+    ],
+    "shank": [
+     733,
+     484
+    ]
+   }
+  },
+  "chicken": {
+   "viewBox": [
+    150,
+    32,
+    587,
+    600
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "breast": [
+     300,
+     348
+    ],
+    "wing": [
+     489,
+     298
+    ],
+    "thigh": [
+     464,
+     401
+    ],
+    "drumstick": [
+     447,
+     497
+    ],
+    "back": [
+     607,
+     368
+    ]
+   }
+  },
+  "salmon": {
+   "viewBox": [
+    33,
+    73,
+    919,
+    353
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     484,
+     196
+    ],
+    "belly": [
+     491,
+     309
+    ],
+    "tail": [
+     878,
+     256
+    ]
+   }
+  },
+  "cod": {
+   "viewBox": [
+    32,
+    69,
+    900,
+    343
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     442,
+     193
+    ],
+    "belly": [
+     441,
+     311
+    ],
+    "tail": [
+     874,
+     252
+    ]
+   }
+  },
+  "tuna": {
+   "viewBox": [
+    28,
+    4,
+    912,
+    499
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     464,
+     176
+    ],
+    "belly": [
+     477,
+     322
+    ]
+   }
+  },
+  "bream": {
+   "viewBox": [
+    54,
+    15,
+    772,
+    449
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "body": [
+     467,
+     246
+    ],
+    "tail": [
+     739,
+     262
+    ]
+   }
+  },
+  "zander": {
+   "viewBox": [
+    21,
+    98,
+    935,
+    292
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     488,
+     211
+    ],
+    "belly": [
+     493,
+     298
+    ],
+    "tail": [
+     889,
+     256
+    ]
+   }
+  },
+  "shrimp": {
+   "viewBox": [
+    -108,
+    44,
+    731,
+    505
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "tail": [
+     259,
+     196
+    ]
+   }
+  },
+  "squid": {
+   "viewBox": [
+    -99,
+    81,
+    1035,
+    378
+   ],
+   "layers": [
+    "back",
+    "marks"
+   ],
+   "parts": {
+    "tube": [
+     642,
+     260
+    ],
+    "head": [
+     322,
+     260
+    ]
+   }
+  },
+  "octopus": {
+   "viewBox": [
+    30,
+    22,
+    765,
+    607
+   ],
+   "layers": [
+    "marks"
+   ],
+   "parts": {
+    "whole": [
+     705,
+     326
+    ]
+   }
+  },
+  "nori": {
+   "viewBox": [
+    66,
+    61,
+    560,
+    547
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "sheet": [
+     355,
+     295
+    ]
+   }
+  },
+  "rice": {
+   "viewBox": [
+    100,
+    76,
+    600,
+    486
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "grain": [
+     400,
+     200
+    ]
+   }
+  },
+  "ginger": {
+   "viewBox": [
+    87,
+    56,
+    591,
+    397
+   ],
+   "layers": [],
+   "parts": {
+    "slice": [
+     390,
+     310
+    ]
+   }
+  },
+  "tobiko": {
+   "viewBox": [
+    87,
+    60,
+    616,
+    440
+   ],
+   "layers": [
+    "marks"
+   ],
+   "parts": {
+    "roe": [
+     400,
+     290
+    ]
+   }
+  },
+  "masago": {
+   "viewBox": [
+    84,
+    70,
+    621,
+    426
+   ],
+   "layers": [
+    "marks"
+   ],
+   "parts": {
+    "roe": [
+     400,
+     290
+    ]
+   }
+  },
+  "box": {
+   "viewBox": [
+    104,
+    144,
+    602,
+    422
+   ],
+   "layers": [
+    "back",
+    "rest"
+   ],
+   "parts": {
+    "box": [
+     400,
+     220
+    ]
+   }
+  }
+ }
+}

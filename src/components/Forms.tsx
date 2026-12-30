@@ -49,7 +49,7 @@ export function ApplyForm() {
       <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden />
       <div>
         <button type="submit" disabled={pending}>
-          {pending ? 'Sending…' : 'Send request →'}
+          {pending ? 'Sending…' : 'Send request'}
         </button>
       </div>
     </form>
