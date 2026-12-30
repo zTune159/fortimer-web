@@ -60,7 +60,7 @@ test('picking a product on the home page marks its cut and links to it', async (
   await expect(page.locator('.chart-art .d-part.on')).toHaveCount(1)
   await expect(page.locator('.chart-art [data-part=tenderloin]')).toHaveClass(/on/)
   await expect(page.locator('.chart-labels')).toBeVisible()
-  await expect(page.locator('.chart-labels .current')).toHaveText('tenderloin')
+  await expect(page.locator('.chart-labels .current')).toHaveText('Tenderloin')
   await page.getByRole('link', { name: 'See product' }).click()
   await expect(page.getByRole('heading', { name: 'Pork tenderloin' })).toBeVisible()
 })

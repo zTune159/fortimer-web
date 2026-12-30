@@ -689,29 +689,23 @@ side = Polygon([(430, 300), (700, 226), (700, 474), (430, 560)])
 lid = Polygon([(114, 220), (390, 150), (696, 216), (425, 290)])
 D['box'] = {'viewBox': [104, 144, 602, 422], 'back': path(side), 'rest': path(front), 'parts': {'box': {'d': path(lid), 'at': [400, 220]}}}
 
-# Where a name goes when the piece is too narrow for it, or not in its middle. 'end' and 'start' put
-# the name beside the piece, joined by a short line to the point given last.
-BESIDE = {
-    'cow': {'shank': (312, 512, 'end', 346)},
-    'pig': {'knuckle': (326, 500, 'end', 358)},
-    'lamb': {'shank': (330, 500, 'end', 364)},
-    'chicken': {'drumstick': (392, 512, 'end', 434)},
-    'deer': {'shank': (334, 540, 'end', 364)},
+# Names that go below the drawing, because the piece is too narrow for them: the x of each leg.
+BELOW = {
+    'cow': {'shank': (367, 850)},
+    'pig': {'knuckle': (380, 800)},
+    'lamb': {'shank': (383, 735)},
+    'chicken': {'drumstick': (444,)},
 }
 MOVED = {'bream': {'body': (400, 372)}, 'lamb': {'shoulder': (386, 368)}, 'chicken': {'back': (650, 330)}}
-# Where "whole" goes: on the head, or beside it.
+# Where "whole" goes: on the head or the neck.
 WHOLE = {
     'salmon': (156, 262), 'cod': (156, 268), 'tuna': (160, 272), 'bream': (156, 292), 'zander': (184, 262),
     'flatfish': (160, 302), 'herring': (166, 272), 'shrimp': (128, 320), 'squid': None, 'crab': None, 'lobster': (390, 300),
-    'chicken': (396, 170, 'start', 300), 'duck': (390, 170, 'start', 304),
+    'chicken': (264, 184), 'duck': (254, 186),
 }
 for k, moved in MOVED.items():
     for n, at in moved.items():
         D[k]['parts'][n]['at'] = list(at)
-for k, beside in BESIDE.items():
-    for n, at in beside.items():
-        D[k]['parts'][n]['at'] = list(at)
-
 # The shapes go in one cached SVG file; the code only needs names, sizes and label positions.
 root = pathlib.Path(__file__).resolve().parent.parent
 sprite = '<svg xmlns="http://www.w3.org/2000/svg">'
@@ -727,7 +721,8 @@ meta = {
     'version': hashlib.sha1(sprite.encode()).hexdigest()[:8],
     'drawings': {
         k: {'viewBox': d['viewBox'], 'layers': [x for x in ('back', 'rest', 'marks') if d.get(x)], 'parts': {n: p['at'] for n, p in d['parts'].items()},
-            **({'whole': WHOLE[k]} if WHOLE.get(k) else {})}
+            **({'whole': WHOLE[k]} if WHOLE.get(k) else {}),
+            **({'below': BELOW[k]} if k in BELOW else {})}
         for k, d in D.items()
     },
 }

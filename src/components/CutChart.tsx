@@ -2,13 +2,12 @@
 
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { CutDrawing } from '@/components/CutDrawing'
 import { chartLabels, DRAWINGS, kindName, type ChartLabel, type DrawingKey } from '@/lib/drawings'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+gsap.registerPlugin(useGSAP)
 
 export type ChartProduct = {
   id: number
@@ -30,6 +29,9 @@ export type ChartCategory = {
 }
 
 const LISTED = 6
+// These have no cuts, so they stand on a shelf and each one is a choice.
+const ON_SHELF = ['sauces', 'roe', 'sushi', 'noodles', 'other']
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
 const sameParts = (a: string[], b: string[]) => a.length === b.length && a.every((n) => b.includes(n))
 /** 16/20 means 16 to 20 pieces, so the middle of it says how small they are. */
 const pieces = (size: string) => size.split('/').reduce((n, x) => n + Number(x), 0) / 2
@@ -49,8 +51,9 @@ export function CutChart({
   const [picked, setPicked] = useState<number | null>(null)
   const category = categories[active]
   const kinds = [...new Set(category.products.map((p) => p.drawing))]
-  // Bottles have no cuts, so sauces stand on a shelf and each bottle is a choice.
-  const shelf = category.tone === 'sauces'
+  const shelf = ON_SHELF.includes(category.tone)
+  // An animal alone in its category stands on the line itself; others have the kinds on it.
+  const standing = !shelf && kinds.length === 1
   const drawing = kind ?? kinds[0] ?? category.drawing
   const ofKind = category.products.filter((p) => p.drawing === drawing)
   const product = category.products.find((p) => p.id === picked)
@@ -82,7 +85,7 @@ export function CutChart({
     setPicked(hit.id === picked ? null : hit.id)
   }
 
-  // The cuts close up into the animal, then come apart again as the page scrolls on.
+  // The cuts close up into the animal.
   useGSAP(
     () => {
       const [x, y, w, h] = d.viewBox
@@ -92,7 +95,7 @@ export function CutChart({
       }
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const small = gsap.utils.toArray<SVGElement>('.chart-shelf button, .chart-sizes button')
+        const small = gsap.utils.toArray<SVGElement>('.chart-shelf .cut-drawing')
         if (small.length) gsap.from(small, { y: 24, autoAlpha: 0, duration: 0.45, ease: 'power3.out', stagger: 0.03 })
         const parted = gsap.utils.toArray<SVGElement>('.chart-scroll .d-part')
         if (!parted.length) return
@@ -104,12 +107,7 @@ export function CutChart({
           stagger: 0.02,
         })
         // The names wait until the cuts are in place, or they sit half off them.
-        if (labels.length) gsap.from('.chart-labels', { autoAlpha: 0, delay: 0.7, duration: 0.25 })
-        gsap.to('.chart-art .chart-scroll', {
-          yPercent: 8,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
-        })
+        if (labels.length) gsap.from('.chart-labels, .chart-below', { autoAlpha: 0, delay: 0.7, duration: 0.25 })
       })
     },
     { scope: root, dependencies: [shelf ? 'shelf' : drawing, active], revertOnUpdate: true },
@@ -125,30 +123,44 @@ export function CutChart({
     if (hit) pickLabel(hit)
   }
 
+  // Everything stands on the same line in every category, with its name below.
+  const shelfOf = (items: DrawingKey[], look: 'to-scale' | 'even' | 'many' | 'kinds') => {
+    const chosen = look === 'kinds' ? drawing : kind
+    return (
+      <div className={`chart-shelf ${look}`} role="group" aria-label="Choose a kind">
+        {items.map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={k === chosen}
+            onClick={() => choose(k === kind && look !== 'kinds' ? null : k)}
+            style={{ '--w': DRAWINGS[k].viewBox[2], '--h': DRAWINGS[k].viewBox[3] } as React.CSSProperties}
+          >
+            <CutDrawing
+              drawing={k}
+              standing
+              parts={look !== 'kinds' && chosen && k !== chosen ? [] : undefined}
+              entire={k === chosen}
+            />
+            <span>{kindName(k, category.tone).replace('& ', '&\u00a0')}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <section ref={root} className={`chart tone-${category.tone}`}>
       <div className="chart-words">{children}</div>
 
-      <div className={`chart-art ${sizes.length ? 'with-sizes' : ''}`}>
+      <div className={`chart-art ${sizes.length ? 'with-sizes' : ''} ${shelf ? 'shelf-only' : ''}`}>
         {shelf ? (
-          <div className="chart-shelf" role="group" aria-label="Choose a kind">
-            {kinds.map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={k === kind}
-                onClick={() => choose(k === kind ? null : k)}
-                style={{ '--w': DRAWINGS[k].viewBox[2], '--h': DRAWINGS[k].viewBox[3] } as React.CSSProperties}
-              >
-                <CutDrawing drawing={k} parts={kind && k !== kind ? [] : undefined} entire={k === kind} />
-                <span>{kindName(k, category.tone).replace('& ', '&\u00a0')}</span>
-              </button>
-            ))}
-          </div>
+          shelfOf(kinds, category.tone === 'sauces' ? 'to-scale' : kinds.length > 9 ? 'many' : 'even')
         ) : (
           <div className="chart-scroll" onClick={pickPart}>
             <CutDrawing
               drawing={drawing}
+              standing={standing}
               parts={parts}
               entire={product?.entire}
               label={
@@ -158,22 +170,55 @@ export function CutChart({
               }
             />
             {labels.length > 0 && (
-              <svg viewBox={d.viewBox.join(' ')} className="chart-labels" style={{ '--t': labelScale } as React.CSSProperties} aria-hidden>
-                {labels.map((l) => {
-                  const [x, y, anchor, lineTo] = l.at
-                  // A name on the head is on a part that is only coloured when the whole animal is.
-                  const light = !anchor && (l.entire ? !!product?.entire : l.parts.some((n) => parts.includes(n)))
-                  return (
-                    <g key={l.text} data-label={l.text} className={`${light ? 'on' : ''} ${isCurrent(l) ? 'current' : ''}`}>
-                      {anchor && <path d={`M${x + (anchor === 'end' ? 8 : -8)} ${y}H${lineTo}`} />}
-                      <text x={x} y={y} dy="0.35em" textAnchor={anchor ?? 'middle'} onClick={(e) => (e.stopPropagation(), pickLabel(l))}>
-                        {l.text}
+              <svg
+                viewBox={d.viewBox.join(' ')}
+                preserveAspectRatio={standing ? 'xMidYMax' : undefined}
+                className="chart-labels"
+                style={{ '--t': labelScale } as React.CSSProperties}
+                aria-hidden
+              >
+                {labels
+                  .filter((l) => !(standing && l.below))
+                  .map((l) => {
+                    // "Whole" is on the head, which is only coloured when the whole animal is.
+                    const light = l.entire ? !!product?.entire : l.parts.some((n) => parts.includes(n))
+                    return (
+                      <text
+                        key={l.text}
+                        data-label={l.text}
+                        className={`${light ? 'on' : ''} ${isCurrent(l) ? 'current' : ''}`}
+                        x={l.at[0]}
+                        y={l.at[1]}
+                        dy="0.35em"
+                        onClick={(e) => (e.stopPropagation(), pickLabel(l))}
+                      >
+                        {capital(l.text)}
                       </text>
-                    </g>
-                  )
-                })}
+                    )
+                  })}
               </svg>
             )}
+            {standing &&
+              labels.flatMap((l) =>
+                (l.below ?? []).map((x) => (
+                  <span
+                    key={`${l.text} ${x}`}
+                    data-label={l.text}
+                    className={`chart-below ${isCurrent(l) ? 'current' : ''}`}
+                    style={
+                      {
+                        '--x': x - d.viewBox[0] - d.viewBox[2] / 2,
+                        '--w': d.viewBox[2],
+                        '--h': d.viewBox[3],
+                      } as React.CSSProperties
+                    }
+                    aria-hidden
+                    onClick={(e) => (e.stopPropagation(), pickLabel(l))}
+                  >
+                    {capital(l.text)}
+                  </span>
+                )),
+              )}
           </div>
         )}
 
@@ -191,27 +236,19 @@ export function CutChart({
                 style={{ '--k': Math.cbrt(pieces(sizes[0]) / pieces(s)) } as React.CSSProperties}
               >
                 <CutDrawing drawing={drawing} parts={size && s !== size ? [] : undefined} entire={s === size} />
-                {s}
+                <span>{s}</span>
               </button>
             ))}
             <p>The lower the number, the bigger the shrimp.</p>
           </div>
         )}
 
-        {!shelf && kinds.length > 1 && (
-          <div className="chart-kinds" role="group" aria-label="Choose a kind">
-            {kinds.map((k) => (
-              <button key={k} type="button" aria-pressed={k === drawing} onClick={() => choose(k)}>
-                <CutDrawing drawing={k} />
-                {kindName(k, category.tone)}
-              </button>
-            ))}
-          </div>
-        )}
+        {!shelf && !standing && shelfOf(kinds, 'kinds')}
+        {standing && <div className="chart-ground" />}
       </div>
 
       <div className="chart-list">
-        <h2>{kind || (kinds.length > 1 && !shelf) ? kindName(drawing, category.tone) : category.name}</h2>
+        <h2>{kind || !(shelf || standing) ? kindName(drawing, category.tone) : category.name}</h2>
         <ul>
           {listed.map((p) => (
             <li key={p.id}>

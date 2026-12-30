@@ -1,13 +1,15 @@
 import cuts from './cuts.json'
 
 /** Names, sizes and label positions of the drawings in public/cuts.svg (see scripts/draw_cuts.py). */
-export type LabelAt = [x: number, y: number, anchor?: 'start' | 'end', lineTo?: number]
+export type LabelAt = [x: number, y: number]
 export type Drawing = {
   viewBox: number[]
   layers: string[]
   parts: Record<string, LabelAt>
   /** Where to write "whole", on drawings of animals that are also sold whole. */
   whole?: LabelAt
+  /** Legs too narrow for a name: where along the drawing to write it below. */
+  below?: Record<string, number[]>
 }
 export type DrawingKey = keyof typeof cuts.drawings
 
@@ -146,7 +148,7 @@ const CUT_NAMES: Partial<Record<DrawingKey, Record<string, string>>> = {
 }
 
 export type Piece = { parts: string[]; entire: boolean }
-export type ChartLabel = Piece & { text: string; at: LabelAt }
+export type ChartLabel = Piece & { text: string; at: LabelAt; below?: number[] }
 
 /** The names to write on a drawing: the cuts and forms that the given products come in. */
 export function chartLabels(drawing: DrawingKey, products: Piece[]): ChartLabel[] {
@@ -156,7 +158,13 @@ export function chartLabels(drawing: DrawingKey, products: Piece[]): ChartLabel[
   for (const part of all) {
     // A whole crab or a pack of octopus says nothing about its parts.
     if (all.length < 2 || !products.some((p) => p.parts.length === 1 && p.parts[0] === part)) continue
-    labels.push({ text: CUT_NAMES[drawing]?.[part] ?? part, at: d.parts[part], parts: [part], entire: false })
+    labels.push({
+      text: CUT_NAMES[drawing]?.[part] ?? part,
+      at: d.parts[part],
+      below: d.below?.[part],
+      parts: [part],
+      entire: false,
+    })
   }
   // A fish fillet is the loin and the belly in one piece.
   const fillet = ['loin', 'belly']
@@ -213,7 +221,7 @@ const KIND_NAMES: Partial<Record<DrawingKey, string>> = {
   dressing: 'Dressings',
   vinegar: 'Vinegar & mirin',
   oil: 'Oils',
-  miso: 'Miso & bean paste',
+  miso: 'Miso & pastes',
   tin: 'Canned tuna',
   bottle: 'Squid ink',
   box: 'Other',
@@ -223,10 +231,10 @@ const KINDS_IN: Record<string, Partial<Record<DrawingKey, string>>> = {
   poultry: { chicken: 'Turkey & guinea fowl' },
   game: { chicken: 'Game birds', duck: 'Wild duck', pig: 'Wild boar' },
   frozen: {
-    cod: 'Cod, hake & pollock',
+    cod: 'Cod & hake',
     tuna: 'Tuna & butterfish',
-    bream: 'Sea bass, bream & tilapia',
-    zander: 'Pike-perch & pike',
+    bream: 'Sea bass & tilapia',
+    zander: 'Perch & pike',
   },
   chilled: { cod: 'Cod & burbot', herring: 'Sardines' },
   sushi: { bream: 'Tilapia & sea bass', herring: 'Mackerel', scallop: 'Surf clams' },
