@@ -7,6 +7,13 @@ clients. Guests browse the range; approved clients log in, see **their own price
 Built with [Next.js](https://nextjs.org) and [Payload CMS](https://payloadcms.com) on PostgreSQL.
 English only for now; RU, ET and LV come later.
 
+## ThreeUI (3D and animated components)
+
+[ThreeUI](https://threeui.com) Community is installed as `@designcodeio/threeui`, with its styles
+loaded in `src/app/(frontend)/layout.tsx`. Import components only inside a `'use client'` file, from
+`@designcodeio/threeui/components/<Name>`. `src/components/ThreeUICheck.tsx` is a working example;
+see it at `/threeui` under `npm run dev` (it's a 404 in production).
+
 ## What's in it
 
 | Area | Where |
