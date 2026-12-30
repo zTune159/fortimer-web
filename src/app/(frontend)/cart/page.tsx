@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CheckoutForm } from '@/components/Forms'
-import { UNIT_LABEL } from '@/components/ProductCard'
+import { ProductPhoto, UNIT_LABEL } from '@/components/ProductCard'
 import { readCart } from '@/lib/cart'
 import { getCustomer, getPayloadClient } from '@/lib/payload'
 import { formatMoney, getClientPrices } from '@/lib/pricing'
@@ -31,7 +31,7 @@ export default async function CartPage({
           collection: 'products',
           where: { id: { in: ids }, published: { equals: true } },
           limit: ids.length,
-          depth: 0,
+          depth: 1,
           sort: 'name',
         })
       ).docs
@@ -60,14 +60,15 @@ export default async function CartPage({
       )}
       {products.length === 0 ? (
         <p className="empty">
-          Your cart is empty. <Link href="/catalog"><u>Browse the catalogue</u></Link>.
+          Your cart is empty. <Link href="/catalog">Browse the catalogue</Link>.
         </p>
       ) : (
-        <div className="stack">
-          <form action={updateCartAction} className="panel table-wrap">
-            <table>
+        <div className="cart-layout">
+          <form action={updateCartAction} className="panel cart-panel">
+            <table className="rtable cart-table">
               <thead>
                 <tr>
+                  <th aria-label="Drawing" />
                   <th>Product</th>
                   <th>Pack</th>
                   <th className="num">Price</th>
@@ -82,18 +83,21 @@ export default async function CartPage({
                   const price = prices.get(p.id)
                   return (
                     <tr key={p.id}>
-                      <td>
+                      <td className="cart-thumb">
+                        <ProductPhoto product={p} plain />
+                      </td>
+                      <td className="cell-main">
                         <div className="muted">{p.sku}</div>
                         <Link href={`/products/${p.slug}`}>{p.name}</Link>
                         {p.available === false && <div className="muted">Currently out of stock</div>}
                       </td>
-                      <td>{p.packSize}</td>
-                      <td className="num">
+                      <td data-label="Pack">{p.packSize || '–'}</td>
+                      <td className="num" data-label="Price">
                         {price !== undefined
                           ? `${formatMoney(price)} / ${UNIT_LABEL[p.unit ?? 'pack']}`
                           : 'On request'}
                       </td>
-                      <td className="num">
+                      <td className="num" data-label="Quantity">
                         <input
                           type="number"
                           name={`qty-${p.id}`}
@@ -104,8 +108,8 @@ export default async function CartPage({
                           aria-label={`Quantity of ${p.name}`}
                         />
                       </td>
-                      <td className="num">{price !== undefined ? formatMoney(price * qty) : '–'}</td>
-                      <td>
+                      <td className="num" data-label="Total">{price !== undefined ? formatMoney(price * qty) : '–'}</td>
+                      <td className="cell-action">
                         <button className="link-button" name="remove" value={p.id}>
                           Remove
                         </button>
@@ -116,7 +120,7 @@ export default async function CartPage({
               </tbody>
             </table>
             <div className="totals">
-              <button className="secondary" type="submit" style={{ marginRight: 'auto' }}>
+              <button className="secondary" type="submit">
                 Update quantities
               </button>
               {customer ? (
@@ -130,19 +134,19 @@ export default async function CartPage({
             </div>
           </form>
 
-          <div className="panel">
+          <div className="panel cart-side">
             {customer ? (
               <>
-                <h2 style={{ marginTop: 0 }}>Delivery</h2>
+                <h2>Delivery</h2>
                 <CheckoutForm minDate={tomorrow()} />
               </>
             ) : (
-              <p style={{ margin: 0 }}>
+              <p>
                 <Link href="/login?next=/cart" className="btn">
                   Log in to send the order
                 </Link>{' '}
                 <span className="muted">
-                  Not a customer yet? <Link href="/#join"><u>Apply here</u></Link>.
+                  Not a customer yet? <Link href="/#join">Apply here</Link>.
                 </span>
               </p>
             )}

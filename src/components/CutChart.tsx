@@ -1,0 +1,140 @@
+'use client'
+
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Link from 'next/link'
+import { useRef, useState } from 'react'
+import { CutDrawing } from '@/components/CutDrawing'
+import { DRAWINGS, PART_LABEL, type DrawingKey } from '@/lib/drawings'
+
+gsap.registerPlugin(useGSAP, ScrollTrigger)
+
+export type ChartProduct = {
+  id: number
+  slug: string
+  name: string
+  packSize: string
+  drawing: DrawingKey
+  parts: string[]
+}
+export type ChartCategory = {
+  slug: string
+  name: string
+  tone: string
+  drawing: DrawingKey
+  products: ChartProduct[]
+}
+
+/** The home page opening: a cut chart per category, with the products picked out on the animal. */
+export function CutChart({ categories, children }: { categories: ChartCategory[]; children: React.ReactNode }) {
+  const root = useRef<HTMLElement>(null)
+  const [active, setActive] = useState(0)
+  const [picked, setPicked] = useState<number | null>(null)
+  const category = categories[active]
+  const product = category.products.find((p) => p.id === picked)
+  const drawing = product?.drawing ?? category.drawing
+  const onChart = category.products.filter((p) => p.drawing === drawing)
+  const parts = product ? product.parts : [...new Set(onChart.flatMap((p) => p.parts))]
+  const d = DRAWINGS[drawing]
+  const names = Object.keys(d.parts)
+
+  // The cuts close up into the animal, then come apart again as the page scrolls on.
+  useGSAP(
+    () => {
+      const [x, y, w, h] = d.viewBox
+      const away = (el: Element, k: number) => {
+        const at = d.parts[(el as SVGElement).dataset.part ?? ''] ?? [x + w / 2, y + h / 2]
+        return { x: (at[0] - x - w / 2) * k, y: (at[1] - y - h / 2) * k }
+      }
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const pieces = gsap.utils.toArray<SVGElement>('.chart-art .d-part')
+        gsap.from(pieces, {
+          x: (_, el) => away(el, 0.16).x,
+          y: (_, el) => away(el, 0.3).y,
+          duration: 0.7,
+          ease: 'power3.out',
+          stagger: 0.02,
+        })
+        gsap.to('.chart-art .chart-scroll', {
+          yPercent: 8,
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+        })
+      })
+    },
+    { scope: root, dependencies: [drawing], revertOnUpdate: true },
+  )
+
+  // Pressing a cut on the drawing picks the product cut from it.
+  const pickPart = (e: React.MouseEvent) => {
+    const part = (e.target as SVGElement).dataset?.part
+    const hit = part && onChart.find((p) => p.parts.includes(part))
+    if (hit) setPicked(hit.id === picked ? null : hit.id)
+  }
+
+  return (
+    <section ref={root} className={`chart tone-${category.tone}`}>
+      <div className="chart-words">{children}</div>
+
+      <div className="chart-art" onClick={pickPart}>
+        <div className="chart-scroll">
+          <CutDrawing
+            drawing={drawing}
+            parts={parts}
+            label={product ? `${product.name}, marked on the drawing` : `${category.name}: the cuts we sell are marked`}
+          />
+          {!product && names.length > 4 && (
+            <svg viewBox={d.viewBox.join(' ')} className="chart-labels" aria-hidden>
+              {names
+                .filter((n) => parts.includes(n))
+                .map((n) => (
+                  <text key={n} x={d.parts[n][0]} y={d.parts[n][1]} dy="0.35em">
+                    {PART_LABEL[n] ?? n}
+                  </text>
+                ))}
+            </svg>
+          )}
+        </div>
+      </div>
+
+      <div className="chart-list">
+        <h2>{category.name}</h2>
+        <ul>
+          {category.products.slice(0, 5).map((p) => (
+            <li key={p.id}>
+              <button type="button" aria-pressed={p.id === picked} onClick={() => setPicked(p.id === picked ? null : p.id)}>
+                {p.name}
+              </button>
+              {p.id === picked && (
+                <span className="chart-pick">
+                  {p.packSize} <Link href={`/products/${p.slug}`}>See product</Link>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <Link href={`/catalog?category=${category.slug}`}>All {category.name.toLowerCase()}</Link>
+      </div>
+
+      <div className="chart-tabs" role="group" aria-label="Choose a category">
+        {categories.map((c, i) => (
+          <button
+            key={c.slug}
+            type="button"
+            className={`tone-${c.tone}`}
+            aria-pressed={i === active}
+            onClick={() => {
+              setActive(i)
+              setPicked(null)
+            }}
+          >
+            <CutDrawing drawing={c.drawing} />
+            {c.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}

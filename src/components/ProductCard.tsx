@@ -6,17 +6,20 @@ import {
   toggleStockAlertAction,
 } from '@/app/(frontend)/actions'
 import { formatMoney, isOfferActive } from '@/lib/pricing'
-import { productEmoji } from '@/lib/emoji'
+import { categoryTone, productDrawing } from '@/lib/drawings'
+import { CutDrawing } from '@/components/CutDrawing'
+import { Icon } from '@/components/Icon'
 
 export const BADGE_LABEL: Record<string, string> = { new: 'New', offer: 'Special offer' }
 export const UNIT_LABEL: Record<string, string> = { pack: 'pack', kg: 'kg', box: 'box', pcs: 'pc' }
 
-export function ProductPhoto({ product, size }: { product: Product; size?: 'large' }) {
+export function ProductPhoto({ product, size, plain }: { product: Product; size?: 'large'; plain?: boolean }) {
   const image = typeof product.image === 'object' ? (product.image as Media | null) : null
   const category = typeof product.category === 'object' ? (product.category as Category) : null
+  const { drawing, parts } = productDrawing(product.name, category?.name)
   return (
-    <div className="photo">
-      {productEmoji(category?.name, product.name)}
+    <div className={`photo tone-${categoryTone(category?.name)}`}>
+      {!image?.url && <CutDrawing drawing={drawing} parts={parts} />}
       {image?.url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -25,8 +28,8 @@ export function ProductPhoto({ product, size }: { product: Product; size?: 'larg
           loading="lazy"
         />
       )}
-      {product.badge && <span className="badge">{BADGE_LABEL[product.badge]}</span>}
-      {product.available === false && <span className="badge out">Out of stock</span>}
+      {!plain && product.badge && <span className="badge">{BADGE_LABEL[product.badge]}</span>}
+      {!plain && product.available === false && <span className="badge out">Out of stock</span>}
     </div>
   )
 }
@@ -81,7 +84,7 @@ export function FavouriteButton({
         aria-label={isFavourite ? `Remove ${product.name} from favourites` : `Add ${product.name} to favourites`}
         title={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
       >
-        {isFavourite ? '♥' : '♡'}
+        <Icon name="heart" size={22} />
       </button>
     </form>
   )
@@ -103,14 +106,14 @@ export function AddToCart({
         <input type="hidden" name="back" value={back} />
         {alertActive ? (
           <>
-            <span className="muted">✓ We&apos;ll email you when it&apos;s back.</span>
+            <span className="muted">We&apos;ll email you when it&apos;s back.</span>
             <button type="submit" className="link-button">
               Cancel alert
             </button>
           </>
         ) : (
           <button type="submit" className="secondary">
-            🔔 Notify me when back in stock
+            Notify me when back in stock
           </button>
         )}
       </form>
@@ -147,24 +150,22 @@ export function ProductCard({
   alertActive?: boolean
   back?: string
 }) {
-  const category = typeof product.category === 'object' ? (product.category as Category) : null
   return (
     <article className="card">
-      <div style={{ position: 'relative' }}>
-        <Link href={`/products/${product.slug}`}>
+      <div className="card-art">
+        <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden>
           <ProductPhoto product={product} />
         </Link>
         <FavouriteButton product={product} isFavourite={!!favourite} back={back} />
       </div>
       <div className="body">
-        <span className="muted">
-          {product.sku}
-          {category ? ` · ${category.name}` : ''}
-        </span>
         <h3>
           <Link href={`/products/${product.slug}`}>{product.name}</Link>
         </h3>
-        {product.packSize && <span>{product.packSize}</span>}
+        <p className="card-facts">
+          {product.packSize && <span>{product.packSize}</span>}
+          <span className="muted">{product.sku}</span>
+        </p>
         <PriceTag product={product} price={price} loggedIn={loggedIn} favourite={favourite} />
         <AddToCart product={product} alertActive={alertActive} back={back} />
       </div>

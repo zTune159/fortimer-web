@@ -90,7 +90,7 @@ test('a client asks for a back-in-stock alert and it is sent', async ({ page }) 
 
 test('a client reorders a past order in one tap', async ({ page }) => {
   await login(page)
-  await page.getByRole('button', { name: '↻ Order again' }).first().click()
+  await page.getByRole('button', { name: 'Order again' }).first().click()
   await expect(page).toHaveURL(/\/cart\?reordered=W\d+/)
   await expect(page.getByText(/Added the products from order W\d+/)).toBeVisible()
   await expect(page.locator('tbody tr')).not.toHaveCount(0)
@@ -100,21 +100,23 @@ test('a client sees invoices, balance and a statement', async ({ page, request }
   await login(page)
   await page.goto('/invoices')
   // 286.20 + 530.75 open, minus a 24.90 credit note; 286.20 is overdue.
-  await expect(page.locator('.panel:has(> .muted:text-is("Balance due")) .price')).toHaveText('€792.05')
-  await expect(page.locator('.panel:has(> .muted:text-is("Overdue")) .price')).toHaveText('€286.20')
+  await expect(page.locator('.panel:has(> .muted:text-is("Balance due")) .stat-value')).toHaveText('€792.05')
+  await expect(page.locator('.panel:has(> .muted:text-is("Overdue")) .stat-value')).toHaveText('€286.20')
   await expect(page.getByText('Overdue').first()).toBeVisible()
   await expect(page.getByRole('row', { name: /DEMO-1001.*Paid/ })).toBeVisible()
 
   const pdfHref = await page.getByRole('row', { name: /DEMO-1002/ }).getByRole('link', { name: /PDF/ }).getAttribute('href')
-  const pdf = await page.request.get(pdfHref!)
+  // Payload only accepts the login cookie from the site itself; browsers send this header on a click.
+  const headers = { 'Sec-Fetch-Site': 'same-origin' }
+  const pdf = await page.request.get(pdfHref!, { headers })
   expect(pdf.status()).toBe(200)
   expect(pdf.headers()['content-type']).toContain('pdf')
   // Not logged in: no access to the PDF.
-  expect((await request.get(pdfHref!)).status()).toBeGreaterThanOrEqual(400)
+  expect((await request.get(pdfHref!, { headers })).status()).toBeGreaterThanOrEqual(400)
 
   await page.getByRole('button', { name: 'View statement' }).click()
   await expect(page.getByRole('heading', { name: 'Account statement' })).toBeVisible()
   await expect(page.getByText('Total balance due today')).toBeVisible()
-  const csv = await page.request.get(await page.getByRole('link', { name: 'Download CSV' }).getAttribute('href') as string)
+  const csv = await page.request.get(await page.getByRole('link', { name: 'Download CSV' }).getAttribute('href') as string, { headers })
   expect(await csv.text()).toContain('DEMO-1002')
 })

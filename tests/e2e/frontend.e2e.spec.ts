@@ -22,7 +22,7 @@ test('a client sees their own prices and sends an order request', async ({ page 
   await page.getByLabel('Email').fill(CLIENT.email)
   await page.getByLabel('Password').fill(CLIENT.password)
   await page.getByRole('button', { name: 'Log in' }).click()
-  await expect(page.getByRole('link', { name: '● Demo Restaurant OÜ' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'My account, Demo Restaurant OÜ' })).toBeVisible()
 
   // S-701 has a client price of 6.90 (base 7.50); S-702 uses the base price 8.50.
   await page.goto('/catalog?q=S-70')
@@ -49,6 +49,16 @@ test('become-a-customer form is accepted', async ({ page }) => {
   await page.getByLabel('Company name *').fill('Test Bistro OÜ')
   await page.getByLabel('Contact person *').fill('Test Person')
   await page.getByLabel('Email *').fill('test@bistro.test')
-  await page.getByRole('button', { name: 'Send request →' }).click()
+  await page.getByRole('button', { name: 'Send request' }).click()
   await expect(page.getByText('Our sales team will contact you shortly')).toBeVisible()
+})
+
+test('picking a product on the home page marks its cut and links to it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('group', { name: 'Choose a category' }).getByRole('button', { name: 'Pork' }).click()
+  await page.getByRole('button', { name: 'Pork tenderloin', exact: true }).click()
+  await expect(page.locator('.chart-art .d-part.on')).toHaveCount(1)
+  await expect(page.locator('.chart-art [data-part=tenderloin]')).toHaveClass(/on/)
+  await page.getByRole('link', { name: 'See product' }).click()
+  await expect(page.getByRole('heading', { name: 'Pork tenderloin' })).toBeVisible()
 })

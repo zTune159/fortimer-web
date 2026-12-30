@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { CutDrawing } from '@/components/CutDrawing'
 import { LoginForm } from '@/components/Forms'
 import { getCustomer } from '@/lib/payload'
 
-export const metadata = { title: 'Customer account' }
+export const metadata = { title: 'Log in' }
 export const dynamic = 'force-dynamic'
 
 export default async function LoginPage({
@@ -14,14 +15,17 @@ export default async function LoginPage({
   const { next } = await searchParams
   if (await getCustomer()) redirect('/account')
   return (
-    <section>
-      <div className="panel narrow">
-        <h1 style={{ marginTop: 0 }}>Customer account</h1>
-        <p className="muted">Log in to see your prices and send orders.</p>
+    <section className="login tone-chilled">
+      <div className="login-art">
+        <CutDrawing drawing="salmon" />
+      </div>
+      <div className="login-form">
+        <h1>Log in</h1>
+        <p>See your own prices, send orders and download invoices.</p>
         <LoginForm next={next} />
-        <p className="muted">
-          No account yet? <Link href="/#join"><u>Become a customer</u></Link>. Forgot your password?
-          Contact your Fortimer sales manager.
+        <p>
+          No account yet? <Link href="/#join">Become a customer</Link>. Forgot your password? Ask your Fortimer sales
+          manager.
         </p>
       </div>
     </section>

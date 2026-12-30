@@ -7,11 +7,24 @@ clients. Guests browse the range; approved clients log in, see **their own price
 Built with [Next.js](https://nextjs.org) and [Payload CMS](https://payloadcms.com) on PostgreSQL.
 English only for now; RU, ET and LV come later.
 
+## Design
+
+Every product is shown on a drawing of its animal, with its own cut picked out, until it has a real
+photo (upload one in the admin panel and it replaces the drawing). Each category has its own colours.
+
+* `scripts/draw_cuts.py` draws the animals and writes `public/cuts.svg` and `src/lib/cuts.json`.
+* `src/lib/drawings.ts` decides which drawing, cut and colours a product gets, from the words in its
+  name and category. Names it doesn't know get their category's animal; unknown categories get a box.
+* Colours are the `.tone-…` classes at the top of `src/app/(frontend)/styles.css`.
+* Type is Sofia Sans, which also covers Estonian, Latvian and Russian. Motion uses GSAP and is
+  switched off for people who ask their device for less motion.
+
 ## ThreeUI (3D and animated components)
 
-[ThreeUI](https://threeui.com) Community is installed as `@designcodeio/threeui`, with its styles
-loaded in `src/app/(frontend)/layout.tsx`. Import components only inside a `'use client'` file, from
-`@designcodeio/threeui/components/<Name>`. `src/components/ThreeUICheck.tsx` is a working example;
+[ThreeUI](https://threeui.com) Community is installed as `@designcodeio/threeui`, but no public
+page uses it, so its 73 KB stylesheet is not loaded site-wide. Import components only inside a
+`'use client'` file, from `@designcodeio/threeui/components/<Name>`, together with
+`@designcodeio/threeui/style.css`. `src/components/ThreeUICheck.tsx` is a working example;
 see it at `/threeui` under `npm run dev` (it's a 404 in production).
 
 ## What's in it
