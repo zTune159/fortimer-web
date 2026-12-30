@@ -16,10 +16,10 @@ export const UNIT_LABEL: Record<string, string> = { pack: 'pack', kg: 'kg', box:
 export function ProductPhoto({ product, size, plain }: { product: Product; size?: 'large'; plain?: boolean }) {
   const image = typeof product.image === 'object' ? (product.image as Media | null) : null
   const category = typeof product.category === 'object' ? (product.category as Category) : null
-  const { drawing, parts } = productDrawing(product.name, category?.name)
+  const art = productDrawing(product.name, category?.name)
   return (
     <div className={`photo tone-${categoryTone(category?.name)}`}>
-      {!image?.url && <CutDrawing drawing={drawing} parts={parts} />}
+      {!image?.url && <CutDrawing {...art} />}
       {image?.url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img

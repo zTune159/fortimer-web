@@ -1,5 +1,5 @@
 {
- "version": "9c0e4323",
+ "version": "0f93aed0",
  "drawings": {
   "cow": {
    "viewBox": [
@@ -446,6 +446,423 @@
     "roe": [
      400,
      290
+    ]
+   }
+  },
+  "duck": {
+   "viewBox": [
+    84,
+    78,
+    728,
+    542
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "breast": [
+     310,
+     331
+    ],
+    "wing": [
+     549,
+     316
+    ],
+    "leg": [
+     507,
+     464
+    ],
+    "back": [
+     668,
+     365
+    ]
+   }
+  },
+  "deer": {
+   "viewBox": [
+    86,
+    -8,
+    738,
+    664
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "neck": [
+     271,
+     268
+    ],
+    "shoulder": [
+     362,
+     356
+    ],
+    "loin": [
+     540,
+     291
+    ],
+    "tenderloin": [
+     538,
+     340
+    ],
+    "belly": [
+     544,
+     406
+    ],
+    "leg": [
+     724,
+     361
+    ],
+    "shank": [
+     375,
+     543
+    ]
+   }
+  },
+  "rabbit": {
+   "viewBox": [
+    144,
+    74,
+    632,
+    444
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "shoulder": [
+     354,
+     379
+    ],
+    "loin": [
+     469,
+     372
+    ],
+    "leg": [
+     599,
+     411
+    ]
+   }
+  },
+  "crab": {
+   "viewBox": [
+    40,
+    4,
+    719,
+    504
+   ],
+   "layers": [
+    "marks"
+   ],
+   "parts": {
+    "body": [
+     400,
+     300
+    ],
+    "leg": [
+     100,
+     300
+    ]
+   }
+  },
+  "lobster": {
+   "viewBox": [
+    20,
+    24,
+    960,
+    552
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "tail": [
+     600,
+     300
+    ]
+   }
+  },
+  "scallop": {
+   "viewBox": [
+    90,
+    116,
+    620,
+    414
+   ],
+   "layers": [],
+   "parts": {
+    "shell": [
+     400,
+     330
+    ]
+   }
+  },
+  "mussel": {
+   "viewBox": [
+    114,
+    144,
+    575,
+    397
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "shell": [
+     400,
+     280
+    ]
+   }
+  },
+  "oyster": {
+   "viewBox": [
+    170,
+    100,
+    520,
+    400
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "meat": [
+     420,
+     310
+    ]
+   }
+  },
+  "flatfish": {
+   "viewBox": [
+    54,
+    81,
+    798,
+    414
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     432,
+     217
+    ],
+    "belly": [
+     432,
+     358
+    ],
+    "tail": [
+     788,
+     288
+    ]
+   }
+  },
+  "herring": {
+   "viewBox": [
+    44,
+    123,
+    834,
+    252
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "loin": [
+     441,
+     215
+    ],
+    "belly": [
+     447,
+     295
+    ],
+    "tail": [
+     804,
+     257
+    ]
+   }
+  },
+  "eel": {
+   "viewBox": [
+    42,
+    120,
+    913,
+    309
+   ],
+   "layers": [
+    "back",
+    "rest",
+    "marks"
+   ],
+   "parts": {
+    "body": [
+     326,
+     298
+    ]
+   }
+  },
+  "ikura": {
+   "viewBox": [
+    86,
+    113,
+    620,
+    353
+   ],
+   "layers": [
+    "marks"
+   ],
+   "parts": {
+    "roe": [
+     400,
+     290
+    ]
+   }
+  },
+  "bottle": {
+   "viewBox": [
+    130,
+    24,
+    500,
+    602
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "label": [
+     380,
+     465
+    ]
+   }
+  },
+  "tin": {
+   "viewBox": [
+    160,
+    140,
+    480,
+    330
+   ],
+   "layers": [
+    "back",
+    "marks"
+   ],
+   "parts": {
+    "lid": [
+     400,
+     210
+    ]
+   }
+  },
+  "noodles": {
+   "viewBox": [
+    100,
+    60,
+    600,
+    502
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "noodle": [
+     400,
+     200
+    ]
+   }
+  },
+  "fries": {
+   "viewBox": [
+    100,
+    30,
+    600,
+    566
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "chip": [
+     400,
+     200
+    ]
+   }
+  },
+  "dumpling": {
+   "viewBox": [
+    94,
+    124,
+    594,
+    344
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "dumpling": [
+     300,
+     360
+    ]
+   }
+  },
+  "edamame": {
+   "viewBox": [
+    90,
+    170,
+    610,
+    340
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "bean": [
+     350,
+     246
+    ]
+   }
+  },
+  "seaweed": {
+   "viewBox": [
+    150,
+    40,
+    560,
+    500
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "leaf": [
+     440,
+     300
+    ]
+   }
+  },
+  "mushroom": {
+   "viewBox": [
+    140,
+    86,
+    520,
+    460
+   ],
+   "layers": [
+    "back"
+   ],
+   "parts": {
+    "cap": [
+     400,
+     280
     ]
    }
   },

@@ -7,86 +7,141 @@ export type DrawingKey = keyof typeof cuts.drawings
 export const DRAWINGS = cuts.drawings as unknown as Record<DrawingKey, Drawing>
 export const cutsHref = (id: string) => `/cuts.svg?v=${cuts.version}#${id}`
 
-/** Each category has its own colours, set in styles.css as .tone-<name>. */
-export function categoryTone(category = ''): string {
-  const s = category.toLowerCase()
-  if (/pork/.test(s)) return 'pork'
-  if (/beef|veal/.test(s)) return 'beef'
-  if (/lamb|mutton/.test(s)) return 'lamb'
-  if (/chicken|poultry|duck|turkey/.test(s)) return 'chicken'
-  if (/chilled|fresh/.test(s)) return 'chilled'
-  if (/seafood|shellfish|shrimp/.test(s)) return 'seafood'
-  if (/sushi/.test(s)) return 'sushi'
-  if (/fish/.test(s)) return 'frozen'
-  return 'other'
-}
-
-// First match wins, product name before category.
-const BY_NAME: [RegExp, DrawingKey][] = [
-  [/masago/, 'masago'],
-  [/tobiko|\broe\b|caviar/, 'tobiko'],
-  [/nori/, 'nori'],
-  [/ginger/, 'ginger'],
-  [/\brice\b/, 'rice'],
-  [/shrimp|prawn|langoustine/, 'shrimp'],
-  [/squid|calamari/, 'squid'],
-  [/octopus/, 'octopus'],
-  [/salmon|trout/, 'salmon'],
-  [/\bcod\b|pollock|haddock|hake/, 'cod'],
-  [/tuna/, 'tuna'],
-  [/bream|sea bass|tilapia|dorado/, 'bream'],
-  [/zander|perch|pike/, 'zander'],
-  [/pork|\bham\b|bacon/, 'pig'],
-  [/beef|veal/, 'cow'],
+/** Each category has its own colours, set in styles.css as .tone-<name>. First match wins. */
+const TONES: [RegExp, string][] = [
+  [/duck|turkey|goose|poultry/, 'poultry'],
+  [/game|rabbit|venison/, 'game'],
+  [/sauce|\boils?\b|canned/, 'sauces'],
+  [/noodle|fries|frozen foods/, 'noodles'],
+  [/\broe\b|caviar/, 'roe'],
+  [/pork/, 'pork'],
+  [/beef|veal/, 'beef'],
   [/lamb|mutton/, 'lamb'],
   [/chicken/, 'chicken'],
+  [/chilled|fresh/, 'chilled'],
+  [/seafood|shellfish|shrimp/, 'seafood'],
+  [/sushi/, 'sushi'],
+  [/fish/, 'frozen'],
 ]
+export const categoryTone = (category = '') =>
+  TONES.find(([re]) => re.test(category.toLowerCase()))?.[1] ?? 'other'
+
 const BY_TONE: Record<string, DrawingKey> = {
   pork: 'pig',
   beef: 'cow',
   lamb: 'lamb',
   chicken: 'chicken',
+  poultry: 'duck',
+  game: 'deer',
   frozen: 'cod',
   chilled: 'salmon',
   seafood: 'shrimp',
+  roe: 'ikura',
   sushi: 'nori',
+  sauces: 'bottle',
+  noodles: 'noodles',
 }
-export const categoryDrawing = (category = ''): DrawingKey => BY_TONE[categoryTone(category)] ?? 'box'
+// A mixed shelf, where a product with no drawing of its own should get a plain box.
+const MIXED = ['sushi', 'noodles']
+export const categoryDrawing = (category = ''): DrawingKey =>
+  BY_TONE[categoryTone(category)] ?? 'box'
 
-// Longer names first, so "tenderloin" is not read as "loin".
-const CUTS: [RegExp, string[]][] = [
-  [/tenderloin/, ['tenderloin']],
-  [/striploin|sirloin/, ['striploin', 'loin']],
-  [/entrec|rib-?eye/, ['ribeye', 'loin']],
-  [/rack|cutlet/, ['rack']],
-  [/shoulder|chuck/, ['shoulder', 'chuck']],
-  [/brisket|breast/, ['brisket', 'breast']],
-  [/belly|flank/, ['belly', 'flank']],
-  [/shank|knuckle/, ['shank', 'knuckle']],
-  [/drumstick/, ['drumstick']],
-  [/\bleg\b|\bham\b|topside|round/, ['leg', 'ham', 'round', 'thigh']],
-  [/thigh/, ['thigh']],
-  [/wing/, ['wing']],
-  [/rump/, ['rump']],
-  [/neck/, ['neck']],
-  [/tail/, ['tail']],
-  [/tube/, ['tube']],
-  [/saku|loin/, ['loin']],
-  [/fillet/, ['loin', 'belly', 'body']],
+// First match wins: prepared foods, then sea, then land.
+const BY_NAME: [RegExp, DrawingKey][] = [
+  [/chunks in/, 'tin'],
+  [
+    /ice cream|chopstick|rolling mat|powder|\bmix\b|breadcrumb|panko|sesame seeds|hondashi|dashinomoto|tofu|cheese/,
+    'box',
+  ],
+  [/sauce|dressing|vinegar|mirin|mayonnaise|\boil\b|\bink\b/, 'bottle'],
+  [/gyoza|dumpling|samosa/, 'dumpling'],
+  [/fries/, 'fries'],
+  [/noodle/, 'noodles'],
+  [/edamame/, 'edamame'],
+  [/mushroom/, 'mushroom'],
+  [/nori|soy sheet/, 'nori'],
+  [/wakame|konbu|kaiso|seaweed/, 'seaweed'],
+  [/ginger/, 'ginger'],
+  [/\brice\b/, 'rice'],
+  [/masago/, 'masago'],
+  [/ikura|(salmon|trout) roe/, 'ikura'],
+  [/tobiko|\broe\b|caviar/, 'tobiko'],
+  [/lobster|langoustine|crayfish/, 'lobster'],
+  [/crab/, 'crab'],
+  [/oyster(?! blade)/, 'oyster'],
+  [/mussel/, 'mussel'],
+  [/scallop|clam|cockle/, 'scallop'],
+  [/shrimp|prawn|gamba|\bebi\b/, 'shrimp'],
+  [/squid|calamari|cuttlefish/, 'squid'],
+  [/octopus/, 'octopus'],
+  [/\beel\b|unagi/, 'eel'],
+  [/halibut|flounder|\bsole\b|turbot|plaice/, 'flatfish'],
+  [/herring|sardine|smelt|mackerel|milkfish/, 'herring'],
+  [/tuna|hamachi|yellowtail|shark|butterfish/, 'tuna'],
+  [/bream|sea bass|tilapia|dorad|redfish|mullet|pangasius/, 'bream'],
+  [/perch|zander|\bpike\b|ruffe/, 'zander'],
+  [/salmon|trout|\bchar\b|whitefish/, 'salmon'],
+  [/\bcod\b|pollock|haddock|hake|saithe|burbot/, 'cod'],
+  [/pork|\bham\b|bacon|boar/, 'pig'],
+  [/lamb|mutton/, 'lamb'],
+  [/beef|veal|wagyu|t-bone/, 'cow'],
+  [/venison|deer/, 'deer'],
+  [/rabbit|\bhare\b/, 'rabbit'],
+  [/duck|goose|foie gras/, 'duck'],
+  [/chicken|turkey|guinea|grouse|partridge|pigeon/, 'chicken'],
+  [/snail|frog/, 'box'],
 ]
 
-/** The drawing for a product, and which parts of it the product is. */
-export function productDrawing(name = '', category = ''): { drawing: DrawingKey; parts: string[] } {
-  const n = name.toLowerCase()
-  const drawing = BY_NAME.find(([re]) => re.test(n))?.[1] ?? categoryDrawing(category)
-  const available = Object.keys(DRAWINGS[drawing].parts)
-  for (const [re, names] of CUTS) {
-    if (!re.test(n)) continue
-    const parts = names.filter((p) => available.includes(p))
-    // A fillet is both sides of the fish; any other word means one cut.
-    if (parts.length) return { drawing, parts: names.includes('body') ? parts : parts.slice(0, 1) }
-  }
-  return { drawing, parts: available }
-}
+// Longer names first, so "tenderloin" is not read as "loin". For each word, the parts that can
+// answer it: the first one the drawing has, or all of them when `every` is set.
+const CUTS: { word: RegExp; parts: string[]; every?: boolean }[] = [
+  { word: /t-bone/, parts: ['striploin', 'tenderloin'], every: true },
+  { word: /chuck|oyster blade/, parts: ['chuck'] },
+  { word: /tenderloin/, parts: ['tenderloin', 'loin'] },
+  { word: /striploin|sirloin/, parts: ['striploin', 'loin'] },
+  { word: /entrec|rib-?eye/, parts: ['ribeye', 'loin'] },
+  { word: /shoulder/, parts: ['shoulder', 'chuck'] },
+  { word: /neck/, parts: ['neck'] },
+  { word: /rack|cutlet/, parts: ['rack', 'loin'] },
+  { word: /brisket/, parts: ['brisket'] },
+  { word: /breast|supreme/, parts: ['breast'] },
+  { word: /flank/, parts: ['flank', 'belly'] },
+  { word: /belly|skirt|\bribs\b/, parts: ['belly', 'plate', 'breast'] },
+  { word: /shank|knuckle|ossobuco/, parts: ['shank', 'knuckle'] },
+  { word: /drumstick/, parts: ['drumstick'] },
+  { word: /thigh/, parts: ['thigh', 'leg'] },
+  { word: /wing/, parts: ['wing'] },
+  { word: /rump|picanha|tri-tip/, parts: ['rump', 'leg'] },
+  { word: /topside|round|outside flat|hind leg/, parts: ['round', 'leg', 'ham'] },
+  { word: /\blegs?\b/, parts: ['leg', 'ham', 'round', 'thigh', 'drumstick'] },
+  { word: /tube|ring/, parts: ['tube'] },
+  { word: /tails?\b/, parts: ['tail'] },
+  { word: /saku|loin/, parts: ['loin'] },
+  { word: /fillet/, parts: ['loin', 'belly', 'body'], every: true },
+]
 
-export const PART_LABEL: Record<string, string> = { ribeye: 'entrecôte' }
+/** The drawing for a product, which parts of it the product is, and whether that is the entire animal. */
+export function productDrawing(
+  name = '',
+  category = '',
+): { drawing: DrawingKey; parts: string[]; entire: boolean } {
+  const n = name.toLowerCase()
+  const tone = categoryTone(category)
+  const drawing =
+    BY_NAME.find(([re]) => re.test(n))?.[1] ??
+    (MIXED.includes(tone) ? 'box' : categoryDrawing(category))
+  const available = Object.keys(DRAWINGS[drawing].parts)
+  for (const { word, parts, every } of CUTS) {
+    if (!word.test(n)) continue
+    const found = parts.filter((p) => available.includes(p))
+    if (!found.length) continue
+    // Whole chicken legs are thigh and drumstick together.
+    const all = every || (found[0] === 'thigh' && found.includes('drumstick'))
+    return { drawing, parts: all ? found : found.slice(0, 1), entire: false }
+  }
+  return {
+    drawing,
+    parts: available,
+    entire: /\bwhole\b|\blive\b|gutted/.test(n) && !/headless|shell/.test(n),
+  }
+}

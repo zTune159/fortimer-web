@@ -60,9 +60,12 @@ export function SiteHeader({ company, count }: { company?: string; count: number
             aria-label="Main, small screens"
             onClick={(e) => {
               // Links change the page without a reload, so the menu has to be closed here.
-              if ((e.target as HTMLElement).closest('a')) e.currentTarget.closest('details')?.removeAttribute('open')
+              if ((e.target as HTMLElement).closest('a'))
+                e.currentTarget.closest('details')?.removeAttribute('open')
             }}
-          >{links}</nav>
+          >
+            {links}
+          </nav>
         </details>
       </div>
     </header>

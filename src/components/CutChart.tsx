@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { CutDrawing } from '@/components/CutDrawing'
-import { DRAWINGS, PART_LABEL, type DrawingKey } from '@/lib/drawings'
+import { DRAWINGS, type DrawingKey } from '@/lib/drawings'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
 
@@ -17,23 +17,32 @@ export type ChartProduct = {
   packSize: string
   drawing: DrawingKey
   parts: string[]
+  entire: boolean
 }
 export type ChartCategory = {
   slug: string
   name: string
   tone: string
   drawing: DrawingKey
+  /** One product for each cut or kind, the most common first. The list shows the first six. */
   products: ChartProduct[]
 }
 
 /** The home page opening: a cut chart per category, with the products picked out on the animal. */
-export function CutChart({ categories, children }: { categories: ChartCategory[]; children: React.ReactNode }) {
+export function CutChart({
+  categories,
+  children,
+}: {
+  categories: ChartCategory[]
+  children: React.ReactNode
+}) {
   const root = useRef<HTMLElement>(null)
   const [active, setActive] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const category = categories[active]
   const product = category.products.find((p) => p.id === picked)
   const drawing = product?.drawing ?? category.drawing
+  const listed = category.products.filter((p, i) => i < 6 || p.id === picked)
   const onChart = category.products.filter((p) => p.drawing === drawing)
   const parts = product ? product.parts : [...new Set(onChart.flatMap((p) => p.parts))]
   const d = DRAWINGS[drawing]
@@ -60,7 +69,12 @@ export function CutChart({ categories, children }: { categories: ChartCategory[]
         gsap.to('.chart-art .chart-scroll', {
           yPercent: 8,
           ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+          scrollTrigger: {
+            trigger: root.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
         })
       })
     },
@@ -83,15 +97,20 @@ export function CutChart({ categories, children }: { categories: ChartCategory[]
           <CutDrawing
             drawing={drawing}
             parts={parts}
-            label={product ? `${product.name}, marked on the drawing` : `${category.name}: the cuts we sell are marked`}
+            entire={product?.entire}
+            label={
+              product
+                ? `${product.name}, marked on the drawing`
+                : `${category.name}: the cuts we sell are marked`
+            }
           />
           {!product && names.length > 4 && (
             <svg viewBox={d.viewBox.join(' ')} className="chart-labels" aria-hidden>
               {names
                 .filter((n) => parts.includes(n))
                 .map((n) => (
-                  <text key={n} x={d.parts[n][0]} y={d.parts[n][1]} dy="0.35em">
-                    {PART_LABEL[n] ?? n}
+                  <text key={n} data-label={n} x={d.parts[n][0]} y={d.parts[n][1]} dy="0.35em">
+                    {n}
                   </text>
                 ))}
             </svg>
@@ -102,9 +121,13 @@ export function CutChart({ categories, children }: { categories: ChartCategory[]
       <div className="chart-list">
         <h2>{category.name}</h2>
         <ul>
-          {category.products.slice(0, 5).map((p) => (
+          {listed.map((p) => (
             <li key={p.id}>
-              <button type="button" aria-pressed={p.id === picked} onClick={() => setPicked(p.id === picked ? null : p.id)}>
+              <button
+                type="button"
+                aria-pressed={p.id === picked}
+                onClick={() => setPicked(p.id === picked ? null : p.id)}
+              >
                 {p.name}
               </button>
               {p.id === picked && (
