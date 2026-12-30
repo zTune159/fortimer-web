@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 import { cartCount, readCart } from '@/lib/cart'
 import { getCustomer } from '@/lib/payload'
+import '@designcodeio/threeui/style.css'
 import './styles.css'
 
 export const metadata: Metadata = {
