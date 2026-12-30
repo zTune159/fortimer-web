@@ -111,7 +111,7 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .chart-scroll .d-part.on { cursor: pointer }
 .chart-scroll .d-part.on:hover { fill: var(--on) }
 .chart-labels { pointer-events: none; overflow: visible }
-.chart-labels text { font: 700 calc(27px * var(--t)) var(--head); fill: var(--on); text-anchor: middle; transition: fill .2s; pointer-events: auto; cursor: pointer }
+.chart-labels text { font: 700 calc(27px * var(--t) * var(--s)) var(--head); fill: var(--on); text-anchor: middle; transition: fill .2s; pointer-events: auto; cursor: pointer }
 .chart-labels .on { fill: var(--ground) }
 .chart-labels .current { font-weight: 900 }
 .chart-ground { height: 54px; border-top: 5px solid var(--on) }
@@ -378,8 +378,8 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-words h1 { grid-row: auto; font-size: clamp(50px, 17vw, 84px) }
   .chart-art { order: 2; margin: 10px -6px 0 }
   .chart-scroll { min-height: 0; height: 64vw }
-  .chart-labels text { font-size: calc(34px * var(--t)) }
-  .chart-labels .leg { font-size: calc(29px * var(--t)) }
+  .chart-labels text { font-size: calc(34px * var(--t) * var(--s)) }
+  .chart-labels .leg { font-size: calc(29px * var(--t) * var(--s)) }
   .chart-art, .chart-art.with-sizes { display: flex; flex-direction: column; gap: 0 }
   .chart-sizes, .chart-shelf.kinds { margin: 14px calc(var(--pad) * -1 + 6px) 0; padding: 0 var(--pad); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
   .chart-shelf.kinds button { flex: 1 0 100px }

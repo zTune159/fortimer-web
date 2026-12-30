@@ -1,7 +1,7 @@
 import cuts from './cuts.json'
 
 /** Names, sizes and label positions of the drawings in public/cuts.svg (see scripts/draw_cuts.py). */
-export type LabelAt = [x: number, y: number]
+export type LabelAt = [x: number, y: number, size?: number]
 export type Drawing = {
   viewBox: number[]
   layers: string[]

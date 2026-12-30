@@ -180,7 +180,7 @@ export function CutChart({
                 {labels.flatMap((l) => {
                   // "Whole" is on the head, which is only coloured when the whole animal is.
                   const light = l.entire ? !!product?.entire : l.parts.some((n) => parts.includes(n))
-                  return (l.legs ?? [l.at]).map(([x, y]) => (
+                  return (l.legs ?? [l.at]).map(([x, y, scale = 1]) => (
                     <text
                       key={`${l.text} ${x}`}
                       data-label={l.text}
@@ -188,6 +188,7 @@ export function CutChart({
                       x={x}
                       y={y}
                       dy="0.35em"
+                      style={{ '--s': scale } as React.CSSProperties}
                       onClick={(e) => (e.stopPropagation(), pickLabel(l))}
                     >
                       {capital(l.text)}
