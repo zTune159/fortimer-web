@@ -7,6 +7,7 @@ export function CutDrawing({
   entire = false,
   label,
   className = '',
+  standing = false,
 }: {
   drawing: DrawingKey
   parts?: string[]
@@ -14,6 +15,8 @@ export function CutDrawing({
   entire?: boolean
   label?: string
   className?: string
+  /** Keeps its feet at the bottom of the space it gets. */
+  standing?: boolean
 }) {
   const d = DRAWINGS[drawing]
   const names = Object.keys(d.parts)
@@ -21,6 +24,7 @@ export function CutDrawing({
   return (
     <svg
       viewBox={d.viewBox.join(' ')}
+      preserveAspectRatio={standing ? 'xMidYMax' : undefined}
       className={`cut-drawing ${entire ? 'entire' : ''} ${className}`}
       role={label ? 'img' : undefined}
       aria-label={label}

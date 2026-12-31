@@ -15,29 +15,37 @@ const plural = (n: number) => `${n} ${n === 1 ? 'product' : 'products'}`
 
 type Item = Pick<Product, 'id' | 'name' | 'slug' | 'packSize'>
 
-/** One product per cut, then one per kind of animal, each time the cuts with the most products first. */
+/** Products for the home chart: grouped by drawing, one for each cut or form first. */
 function chartProducts(items: Item[], category: string): ChartProduct[] {
   const lead = categoryDrawing(category)
-  const groups = new Map<string, ChartProduct[]>()
-  const all = items.map((p) => ({
-    id: p.id,
-    slug: p.slug ?? '',
-    name: p.name,
-    packSize: p.packSize ?? '',
-    ...productDrawing(p.name, category),
-  }))
-  for (const p of all) {
-    const key = `${p.drawing} ${p.parts}`
-    groups.set(key, [...(groups.get(key) ?? []), p])
+  const kinds = new Map<string, Map<string, ChartProduct[]>>()
+  for (const p of items) {
+    const at = productDrawing(p.name, category)
+    // Shrimp are sold by size: the number of pieces, as in 16/20.
+    const size = at.drawing === 'shrimp' ? p.name.match(/\d+\/\d+/)?.[0] : undefined
+    const product = { id: p.id, slug: p.slug ?? '', name: p.name, packSize: p.packSize ?? '', size, ...at }
+    const forms = kinds.get(at.drawing) ?? new Map<string, ChartProduct[]>()
+    const form = at.entire ? 'whole' : at.parts.join()
+    forms.set(form, [...(forms.get(form) ?? []), product])
+    kinds.set(at.drawing, forms)
   }
-  return [...groups.values()]
-    .sort((a, b) => rank(a[0]) - rank(b[0]) || b.length - a.length)
-    .slice(0, 16)
-    .map((g) => g[0])
+  const count = (forms: Map<string, ChartProduct[]>) => [...forms.values()].flat().length
+  return [...kinds]
+    .sort(([a, x], [b, y]) => rank(a) - rank(b) || count(y) - count(x))
+    .flatMap(([drawing, byForm]) => {
+      // One product for each cut or form first, the most common form leading, then more of them.
+      const forms = [...byForm.values()].sort((a, b) => Number(isCut(b[0])) - Number(isCut(a[0])) || b.length - a.length)
+      const firsts = forms.map((f) => f[0])
+      const others = forms.flatMap((f) => f.slice(1))
+      const all = [...firsts, ...others]
+      return drawing === 'shrimp' ? all : all.slice(0, Math.max(firsts.length, 6))
+    })
 
-  function rank(p: ChartProduct) {
-    const isCut = p.parts.length < Object.keys(DRAWINGS[p.drawing].parts).length
-    return (p.drawing === lead ? 0 : 2) + (isCut ? 0 : 1) + (p.drawing === 'box' ? 2 : 0)
+  function rank(drawing: string) {
+    return drawing === lead ? 0 : drawing === 'box' ? 2 : 1
+  }
+  function isCut(p: ChartProduct) {
+    return p.parts.length < Object.keys(DRAWINGS[p.drawing].parts).length
   }
 }
 

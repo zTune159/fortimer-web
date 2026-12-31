@@ -102,16 +102,41 @@ label { display: grid; gap: 6px; font-size: 16px; font-weight: 600 }
 .chart-words h1 { grid-row: 1 / 3; font-size: clamp(52px, 8.4vw, 150px); line-height: .84; max-width: 9.6em }
 .chart-words p { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.35 }
 .chart-words .actions a:not(.btn) { font-weight: 600 }
-.chart-art { min-height: 0; padding-top: 12px; display: grid }
+.chart-art { --side: clamp(10px, 1.1vw, 20px); min-height: 0; padding-top: 12px; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0 3vw }
+.chart-art.shelf-only { align-content: end; grid-template-rows: auto }
+.chart-art.with-sizes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) }
 .chart-scroll { position: relative; min-height: 300px }
 .chart-scroll > svg { position: absolute; inset: 0; width: 100%; height: 100% }
-.chart .d-part { transition: fill .2s }
-.chart-art .d-part.on { cursor: pointer }
-.chart-art .d-part.on:hover { fill: var(--on) }
+.chart .d-back, .chart .d-rest, .chart .d-part { transition: fill .2s }
+.chart-scroll .d-part.on { cursor: pointer }
+.chart-scroll .d-part.on:hover { fill: var(--on) }
 .chart-labels { pointer-events: none; overflow: visible }
-.chart-labels text { font: 700 27px var(--head); fill: var(--on); text-anchor: middle; transition: fill .2s }
-.chart-labels text.on { fill: var(--ground) }
-.chart-labels text::first-letter { text-transform: uppercase }
+.chart-labels text { font: 700 calc(27px * var(--t) * var(--s)) var(--head); fill: var(--on); text-anchor: middle; transition: fill .2s; pointer-events: auto; cursor: pointer }
+.chart-labels .on { fill: var(--ground) }
+.chart-labels .current { font-weight: 900 }
+.chart-ground { height: 54px; border-top: 5px solid var(--on) }
+.chart-sizes, .chart-shelf { display: flex; flex-wrap: wrap; align-items: flex-end }
+.chart-art button { flex-direction: column; justify-content: flex-end; gap: 8px; min-width: 0; padding: 0 var(--side); background: none; color: inherit; box-shadow: none; font-size: 16px; font-weight: 500; line-height: 1.1; white-space: normal; text-align: center }
+.chart-art button[aria-pressed='true'] { font-weight: 800 }
+.chart-art button .d-rest { fill: var(--soft) }
+.chart-art button .entire :is(.d-back, .d-rest) { fill: var(--strong) }
+.chart-art button span { position: relative; width: 100%; height: 54px; padding-top: 15px; text-wrap: balance }
+.chart-art button span::before { content: ''; position: absolute; inset: 0 calc(var(--side) * -1 - 1px) auto; border-top: 5px solid var(--on) }
+.chart-shelf { grid-column: 1 / -1; row-gap: 14px }
+.chart-shelf button { flex: 1 1 0; align-self: stretch }
+.chart-shelf .cut-drawing { flex: none }
+.chart-shelf.to-scale { flex-wrap: nowrap }
+.chart-shelf.to-scale button { flex: var(--w) 1 0 }
+.chart-shelf.to-scale .cut-drawing { height: auto; aspect-ratio: var(--w) / var(--h) }
+.chart-shelf.even .cut-drawing { height: clamp(130px, 15vw, 250px) }
+.chart-shelf.many button { flex: 0 0 12.5% }
+.chart-shelf.many .cut-drawing { height: clamp(70px, 7vw, 120px) }
+.chart-shelf.kinds { --side: 6px; margin-top: 18px }
+.chart-shelf.kinds .cut-drawing { height: 44px }
+.chart-sizes { --side: 5px; align-content: center; row-gap: 6px }
+.chart-sizes button span { height: 42px; padding-top: 12px }
+.chart-sizes .cut-drawing { flex: none; width: calc(clamp(76px, 8vw, 130px) * var(--k)); height: auto }
+.chart-sizes p { flex-basis: 100%; font-size: 16px }
 .chart-list { align-self: center; display: grid; gap: 14px; justify-items: start }
 .chart-list h2 { font-size: 44px }
 .chart-list ul { width: 100% }
@@ -331,6 +356,14 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-words { grid-template-columns: minmax(0, 1fr) 260px }
 }
 
+@media (max-width: 1300px) {
+  .chart-shelf.kinds button { flex: 1 0 18% }
+  .chart-shelf.to-scale { flex-wrap: wrap }
+  .chart-shelf.to-scale button { flex: 1 0 20% }
+  .chart-shelf.to-scale .cut-drawing { width: auto; height: calc(var(--h) * .24px); max-width: 100% }
+  .chart-shelf.many button { flex-basis: 20% }
+}
+
 @media (max-width: 760px) {
   body { font-size: 17px }
   .logo { font-size: 32px }
@@ -345,8 +378,20 @@ td input[type='number'] { width: 92px; text-align: center }
   .chart-words h1 { grid-row: auto; font-size: clamp(50px, 17vw, 84px) }
   .chart-art { order: 2; margin: 10px -6px 0 }
   .chart-scroll { min-height: 0; height: 64vw }
-  .chart-labels text { font-size: 34px }
-  .chart-labels:not(.picked) :is([data-label='shank'], [data-label='tenderloin']), .picked :is([data-label='shank'], [data-label='tenderloin']):not(.on) { display: none }
+  .chart-labels text { font-size: calc(34px * var(--t) * var(--s)) }
+  .chart-labels .leg { font-size: calc(29px * var(--t) * var(--s)) }
+  .chart-art, .chart-art.with-sizes { display: flex; flex-direction: column; gap: 0 }
+  .chart-sizes, .chart-shelf.kinds { margin: 14px calc(var(--pad) * -1 + 6px) 0; padding: 0 var(--pad); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none }
+  .chart-shelf.kinds button { flex: 1 0 100px }
+  .chart-art button span { height: 74px }
+  .chart-sizes button span { height: 40px }
+  .chart-sizes button { flex: none }
+  .chart-sizes p { display: none }
+  .chart-shelf.to-scale button { flex-basis: 33.33% }
+  .chart-shelf.even { justify-content: center }
+  .chart-shelf.even button, .chart-shelf.many button { flex: 0 0 33.33% }
+  .chart-shelf.even .cut-drawing, .chart-shelf.many .cut-drawing { height: 25vw }
+  .chart-labels [data-label='tenderloin']:not(.current) { display: none }
   .chart-tabs { order: 3; grid-auto-columns: 112px; margin-top: 18px }
   .chart-tabs button { height: 124px }
   .chart-list { order: 4; align-self: stretch; margin: 0 calc(var(--pad) * -1); padding: 24px var(--pad) 28px; gap: 6px }
