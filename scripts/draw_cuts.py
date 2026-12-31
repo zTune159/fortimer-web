@@ -242,7 +242,7 @@ beak = Polygon([(208, 122), (156, 142), (208, 156)])
 wattle = ell(212, 182, 14, 26, 8)
 def foot(x):
     return unary_union([line((x, 440), (x - 4, 610), w=16, smooth=False)] + [limb([(x - 4, 606), (x - 4 + dx, 622)], [15, 7]) for dx in (-52, -14, 34)])
-thigh = shape((392, 340), (462, 314), (536, 340), (560, 392), (555, 446), (534, 490), (502, 526), (480, 554), (470, 584), (444, 584), (436, 556), (418, 526), (396, 488), (382, 440), (380, 388))
+thigh = shape((394, 340), (462, 314), (530, 340), (546, 390), (538, 440), (516, 478), (490, 508), (474, 532), (468, 552), (442, 552), (437, 532), (422, 506), (402, 476), (388, 438), (384, 388))
 wing = shape((366, 262), (440, 268), (530, 262), (612, 236), (640, 258), (606, 318), (540, 356), (462, 362), (396, 338), (356, 300))
 henbody = unary_union([hen, thigh])
 D['chicken'] = drawing(
@@ -253,12 +253,12 @@ D['chicken'] = drawing(
         line((180, 236), (270, 236), (346, 214)),
         line((566, 180), (600, 210), (628, 240)),
         line((636, 256), (700, 300), (740, 320)),
-        line((360, 446), (460, 458), (560, 446)),
+        line((378, 429), (460, 441), (560, 430)),
     ],
     {
-        'breast': [(290, 340)], 'wing': [(480, 310)], 'thigh': [(470, 410)], 'drumstick': [(446, 500)], 'back': [(600, 380)],
+        'breast': [(290, 340)], 'wing': [(480, 310)], 'thigh': [(470, 410)], 'drumstick': [(456, 500)], 'back': [(600, 380)],
     },
-    back=unary_union([comb, beak, wattle, affinity.translate(affinity.scale(thigh, 0.8, 1, origin=(456, 0)), 58, -8), foot(446), foot(518)]),
+    back=unary_union([comb, beak, wattle, affinity.translate(affinity.scale(thigh, 0.8, 1, origin=(456, 0)), 50, -14), foot(457), foot(508)]),
     marks=ell(244, 132, 7, 7),
 )
 
@@ -705,7 +705,7 @@ LEGS = {
     'cow': {'shank': [(845, 434)]},
     'pig': {'knuckle': [(806, 442, 0.95)]},
     'lamb': {'shank': [(745, 434, 0.85)]},
-    'chicken': {'drumstick': [(467, 477, 0.88)]},
+    'chicken': {'drumstick': [(463, 465, 0.84)]},
 }
 MOVED = {'bream': {'body': (400, 372)}, 'lamb': {'shoulder': (386, 368)}, 'chicken': {'back': (650, 330)}}
 # Where "whole" goes: on the head or the neck.
